@@ -23,7 +23,7 @@ own_db_hw_scatter <- filter_image_df %>%
     size = 3,
     stroke = 0.25
   ) +
-  scale_fill_manual(values  = color_map, guide = "none") +
+  scale_fill_manual(values  = method_color_map, guide = "none") +
   scale_x_continuous(
     breaks = seq(0, max(filter_image_df$height, na.rm = TRUE), by = 500),
     minor_breaks = seq(0, max(filter_image_df$height, na.rm = TRUE), by = 250)
@@ -32,7 +32,6 @@ own_db_hw_scatter <- filter_image_df %>%
     breaks = seq(0, max(filter_image_df$width,  na.rm = TRUE), by = 500),
     minor_breaks = seq(0, max(filter_image_df$width,  na.rm = TRUE), by = 250)
   ) +
-  theme_cowplot() +
   theme(
     panel.grid.major = element_line(linewidth = 0.3, colour = "darkgrey"),
     panel.grid.minor = element_line(linewidth = 0.2, colour = "lightgrey"),

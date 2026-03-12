@@ -13,9 +13,8 @@ own_db_cell_areas_hist <- own_dbs_cell_simplemetrics_df |>
     alpha = 0.7
   ) +
   facet_grid(img_type ~ ., scales = "free_y", labeller = as_labeller(short_dataset_map)) +
-  scale_fill_manual(values = color_map, guide = "none") +
+  scale_fill_manual(values = method_color_map, guide = "none") +
   labs(x = "Cell area (px²)", y = "Count") +
-  theme_cowplot() +
   scale_x_continuous(
     breaks = seq(0, max(own_dbs_cell_simplemetrics_df$area, na.rm = TRUE), by = 10),
     minor_breaks = seq(0, max(own_dbs_cell_simplemetrics_df$area, na.rm = TRUE), by = 5)

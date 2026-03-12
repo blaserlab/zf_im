@@ -1,0 +1,146 @@
+library(tidyverse)
+library(cowplot)
+
+clean_df <- function(df, method, dataset, filter_FPS = FALSE, thresh_val = NULL) {
+  df <- readr::read_csv(df, show_col_types = FALSE)
+
+  if (method == "interhuman") {
+    df <- df |> dplyr::mutate(file = paste0(root_name, ".png"))
+    if (!is.null(thresh_val)) {
+      df <- df |> dplyr::mutate(threshold = thresh_val)
+    }
+  }
+
+  if (filter_FPS && "inst_seg_type" %in% names(df)) {
+    df <- df[df$inst_seg_type == "fps", , drop = FALSE]
+  }
+
+  needed <- c("file", "threshold", "tp", "fp", "fn")
+  df <- df |> dplyr::select(dplyr::all_of(needed))
+
+  if (!is.null(thresh_val) && method != "interhuman") {
+    df$threshold <- as.numeric(df$threshold)
+    df <- df[abs(df$threshold - thresh_val) < 1e-4, , drop = FALSE]
+  }
+
+  df |>
+    dplyr::mutate(
+      method = method,
+      dataset = dataset
+    )
+}
+
+### 4a ap, f1, recall over validation images
+plot_from_spec <- function(
+    specs,
+    threshold,
+    metrics = c("f1", "recall", "ap"),
+    interhuman_agreement_df = NULL,
+    color_map = method_color_map,
+    label_map = method_label_map,
+    metric_map = metric_hash
+) {
+  specs <- as_tibble(specs)
+
+  if (!"filter_fps" %in% names(specs)) specs$filter_fps <- TRUE
+
+  dfs <- lapply(seq_len(nrow(specs)), function(i) {
+    clean_df(
+      df = specs$df[i],
+      method = specs$method[i],
+      dataset = specs$dataset[i],
+      filter_FPS = specs$filter_fps[i],
+      thresh_val = threshold
+    )
+  })
+
+  dat <- bind_rows(dfs)
+
+  method_order <- c(
+    "interhuman", "chem_screen", "keyence", "combined",
+    "own_method", "cellpose_sam", "micro_sam", "stardist"
+  )
+  dataset_order = c("chem_screen", "keyence", "combined")
+  dataset_order <- intersect(dataset_order, unique(dat$dataset))
+  present_order <- intersect(method_order, unique(dat$method))
+
+  metric_levels <- c("ap", "recall", "f1")
+  metrics <- intersect(metrics, metric_levels)
+
+  plot_df <- dat |>
+    mutate(
+      ap = ifelse(tp + fp > 0, tp / (tp + fp), NA_real_),
+      recall = ifelse(tp + fn > 0, tp / (tp + fn), NA_real_),
+      f1 = ifelse(
+        !is.na(ap) & !is.na(recall) & (ap + recall) > 0,
+        2 * ap * recall / (ap + recall),
+        NA_real_
+      ),
+      method = factor(method, levels = present_order),
+      dataset = factor(dataset, levels = dataset_order)
+    ) |>
+    pivot_longer(
+      cols = c(ap, recall, f1),
+      names_to = "metric",
+      values_to = "value"
+    ) |>
+    filter(metric %in% metrics) |>
+    mutate(metric = factor(metric, levels = metrics))
+
+  p <- ggplot(plot_df, aes(x = method, y = value, fill = method, colour = method)) +
+    geom_violin(
+      trim = TRUE,
+      alpha = 0.2,
+      linewidth = 0.3
+    ) +
+    geom_boxplot(
+      width = 0.18,
+      outlier.shape = NA,
+      alpha = 0.35,
+      linewidth = 0.3,
+      fill = NA,
+      color = "black"
+    ) +
+    geom_point(
+      position = position_jitter(width = 0.2, height = 0),
+      alpha = 0.6,
+      size = 1.2
+    ) +
+    scale_x_discrete(labels = label_map, drop = TRUE) +
+    scale_y_continuous(limits = c(0, 1)) +
+    scale_fill_manual(values = color_map, labels = label_map) +
+    scale_colour_manual(values = color_map, labels = label_map) +
+    labs(
+      x = "Method",
+      y = NULL,
+      fill = "Method",
+      colour = "Method"
+    ) +
+    theme(
+      axis.text.x = element_text(angle = -30, hjust = 0, vjust = 1),
+      strip.background = element_blank(),
+      strip.text = element_text(face = "plain"),
+      axis.title.y.left = element_text(),
+      axis.title.y.right = element_blank(),
+      plot.margin = margin(r = 2*margin_spacer_right(plot_df$dataset))
+    )
+  n_datasets <- dplyr::n_distinct(plot_df$dataset)
+
+  if (n_datasets > 1) {
+    p <- p + facet_grid(
+      metric ~ dataset,
+      scales = "free_x",
+      space = "free_x",
+      labeller = labeller(
+        metric = as_labeller(metric_map),
+        dataset = as_labeller(short_dataset_map)
+      )
+    )
+  } else {
+    p <- p + facet_wrap(~ metric, labeller = as_labeller(metric_map))
+  }
+
+  p
+}
+
+

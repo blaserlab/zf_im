@@ -1,14 +1,58 @@
 
 # output directories
-figs_out <- "~/network/X/Labs/Blaser/staff/xavier/manuscripts/zim/figs/r_pdf"
-tables_out <- "~/network/X/Labs/Blaser/staff/xavier/manuscripts/zim/figs/r_table"
+figs_out <- "~/network/X/Labs/Blaser/staff/xavier/manuscripts/zf_im/figs/r_pdf"
+tables_out <- "~/network/X/Labs/Blaser/staff/xavier/manuscripts/zf_im/figs/r_table"
 # set the figure device
 device <- "pdf"
 
 # graphical parameters ####
 main_fontsize = 10
-theme_set(theme_cowplot(font_size = main_fontsize))
+theme_set(
+  theme_cowplot(font_size = main_fontsize) +
+    theme(
+      axis.title = element_text(size = 10),
+      axis.text = element_text(size = 8.5),
+      strip.text = element_text(size = 8.5),
+      legend.title = element_text(size = 9),
+      legend.text = element_text(size = 8.5),
+      plot.title = element_text(size = 10, face = "bold"),
+      plot.subtitle = element_text(size = 8.5),
+      plot.caption = element_text(size = 7.5),
+      plot.margin = margin(1.5, 1.5, 1.5, 1.5),
+      panel.spacing = unit(0.4, "lines"),
+      legend.key.size = unit(0.55, "lines"),
+      legend.spacing.y = unit(0.15, "lines"),
+      strip.background = element_blank()
+    )
+)
+
+## to fix rotation issue https://stackoverflow.com/questions/70791096/x-axis-labels-cut-off-in-ggplot-when-rotating
+margin_spacer_right <- function(x) {
+  labs <- levels(x)
+  right_length <- nchar(labs[length(labs)])
+
+  if (right_length > 4) {
+    (right_length - 4) * 4
+  } else {
+    0
+  }
+}
+
+## for fig 1
+gen_ds_patch_theme <- theme(
+    axis.text.x = element_text(size = 6.5, angle = -45, hjust = 0, vjust = 1),
+    legend.position = "none",
+    )
+
 options(Biostrings.coloring = F)
+
+update_geom_defaults("point", list(size = 1.2, stroke = 0.2))
+update_geom_defaults("line",  list(linewidth = 0.35))
+update_geom_defaults("segment", list(linewidth = 0.35))
+update_geom_defaults("boxplot", list(linewidth = 0.35, outlier.size = 0.8))
+update_geom_defaults("text", list(size = 2.8))
+
+
 
 # conflicts ---------------------------------------------------------------
 # resolve conflicting function names here
@@ -24,11 +68,12 @@ conflict_prefer("setdiff", "base")
 # use this section to set graphical themes, color palettes, etc.
 
 source(here::here("R", "stats", "functions", "interhuman_agree_sum.R"))
-
-color_map <- c(
+source(here::here("R", "stats", "functions", "save_named_figs.R"))
+source(here::here("R", "figs", "shared_plotting", "metric_violin_plot.R"))
+method_color_map <- c(
   "stardist"     = "#009E73",
-  "micro_sam"    = "#56B4E9",
-  "own_method"   = "#CC79A7",
+  "micro_sam"    = "#D55E00",
+  "combined"   = "#CC79A7",
   "chem_screen"  = "#B8860B",
   "keyence"      = "#E41A1C",
   "cellpose_sam" = "#0072B2",
@@ -39,16 +84,29 @@ color_map <- c(
 method_label_map <- c(
   "stardist"    = "StarDist",
   "micro_sam"   = "Micro-SAM",
-  "own_method"  = "Custom (Combined)",
+  "combined"  = "In-Lab",
+  "chem_screen" = "In-Lab",
+  "keyence"     = "In-Lab",
+  "cellpose_sam"= "Cellpose SAM",
+  "interhuman" = "Human\nagreement",
+  "uw"      = "Cross Genotype (Alt Micrscope, Reporter)"
+)
+
+long_method_label_map <- c(
+  "stardist"    = "StarDist",
+  "micro_sam"   = "Micro-SAM",
+  "combined"  = "Custom (Combined)",
   "chem_screen" = "In-Lab (Chem-Screen Only)",
   "keyence"     = "In-Lab (Keyence Only)",
   "cellpose_sam"= "Cellpose SAM",
+  "interhuman" = "Human\nagreement",
   "uw"      = "Cross Genotype (Alt Micrscope, Reporter)"
 )
 
 short_dataset_map <- c(
-  "chem_screen" = "Chem-Screen",
+  "chem_screen" = "Chem Screen",
   "keyence"     = "Keyence",
+  "combined" = "Combined",
   "uw"          = "OOB: Cross Genotype"
 )
 
@@ -65,16 +123,37 @@ inst_pattern_map <- c(
 )
 
 metric_hash <- c(
-  'ap'="Precision",
+  'ap'=" Per-Image Precision",
   'tp'="True Positive",
   'fp'="False Positive",
   'fn'="False Negative",
-  'recall'="Recall",
-  'f1' = "F-1 Score",
+  'recall'="Per-Image  Recall",
+  'f1' = "Per-Image F-1",
   'dc'= "DICE coefficient",
   'loss' = "Weighted Loss",
-  'f1_per_img'="Mean F1 per Image"
+  'f1_per_img'="Mean F1 per Image",
+  'prec_per_img'="Mean Precision per Image",
+  'recall_per_img'="Mean Recall per Image"
 )
+
+## current hash for which generalist models were trained on what dataset
+gen_model_train_set <- list(
+  chem_screen = c("chem_screen"),
+  keyence     = c("keyence"),
+  micro_sam   = c("ctc","tissuenet","deepbacs",
+                  "plantseg","neurips","dsb", "cellpose",
+                  "omnipose","orgasegment","livecell","embedseg"),
+  cellpose_sam = c("tissuenet","deepbacs",
+                   "neurips","dsb","cellpose",
+                   "omnipose","livecell"),
+  stardist    = c("dsb")
+)
+
+## color hash for gen ds comparision
+load("~/xavier_workspace/zf_im/R/stats/intermed_files/gen_ds_pal.Rda")
+load("~/xavier_workspace/zf_im/R/stats/intermed_files/gen_ds_membership.Rda")
+## consistent ordering of datsets
+load("~/xavier_workspace/zf_im/R/stats/intermed_files/rownames_gen_ds_heatmap.Rda")
 
 ## for interhuman results !!
 ## KEYENCE IMAGES
@@ -95,3 +174,4 @@ chem_screen_per_image_tbl <- chem_screen_res$per_image
 fs::file_create("R/local_configs.R") # will not overwrite
 
 source("R/local_configs.R")
+
