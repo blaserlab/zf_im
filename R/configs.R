@@ -74,8 +74,9 @@ method_color_map <- c(
   "stardist"     = "#009E73",
   "micro_sam"    = "#D55E00",
   "combined"   = "#CC79A7",
-  "chem_screen"  = "#B8860B",
   "keyence"      = "#E41A1C",
+  "chem_screen"  = "#B8860B",
+  "chem_screen_large" = "#533c05",
   "cellpose_sam" = "#0072B2",
   "global"       = "black",
   "uw" = "#984EA3"

@@ -114,6 +114,6 @@ lgd <- Legend(
   grid_height = unit(3, "mm")
 )
 
-
+draw(lgd)
 rownames_gen_ds_heatmap <- rownames(dataset_mat)
 save(rownames_gen_ds_heatmap, file = "~/xavier_workspace/zf_im/R/stats/intermed_files/rownames_gen_ds_heatmap.Rda")

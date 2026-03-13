@@ -1,0 +1,145 @@
+---
+title: "Finding Highest Performing CHT Models"
+author: "Xavier Vesco"
+date: "`r Sys.Date()`"
+output: pdf_document
+---
+
+```{r}
+library(stringr)
+```
+
+### fxn iterate through all filepaths
+```{r}
+collect_loop_outputs <- function(loop_dir) {
+  
+  run_dirs <- list.files(loop_dir, full.names = TRUE)
+  
+  met_list <- list()
+  dice_list <- list()
+  
+  for (run_dir in run_dirs) {
+    run_name <- basename(run_dir)
+    parts <- strsplit(run_name, "__")[[1]]
+    
+    if (length(parts) < 3) next
+    
+    aug_type <- parts[1]
+    rgb_to_grey <- parts[2]
+    lr <- parts[3]
+    
+    split_dirs <- c("full_img_split", "large_img_split")
+    
+    for (split_name in split_dirs) {
+      split_dir <- file.path(run_dir, split_name)
+      
+      if (!dir.exists(split_dir)) next
+      
+      csvs <- list.files(split_dir, pattern = "\\.csv$", full.names = TRUE)
+      if (length(csvs) == 0) next
+      
+      met_file <- csvs[
+        str_detect(basename(csvs), "_met\\.csv$") &
+          !str_detect(basename(csvs), "_per_img_dice_met\\.csv$")
+      ]
+      
+      dice_file <- csvs[
+        str_detect(basename(csvs), "_per_img_dice_met\\.csv$")
+      ]
+      
+      if (length(met_file) > 0) {
+        met_df <- read_csv(met_file[1], show_col_types = FALSE) |>
+          mutate(
+            aug_type = aug_type,
+            rgb_to_grey = rgb_to_grey,
+            lr = lr,
+            split = split_name,
+            run_dir = run_name,
+            source_file = basename(met_file[1])
+          )
+        
+        met_list[[length(met_list) + 1]] <- met_df
+      }
+      
+      if (length(dice_file) > 0) {
+        dice_df <- read_csv(dice_file[1], show_col_types = FALSE) |>
+          mutate(
+            aug_type = aug_type,
+            rgb_to_grey = rgb_to_grey,
+            lr = lr,
+            split = split_name,
+            run_dir = run_name,
+            source_file = basename(dice_file[1])
+          )
+        
+        dice_list[[length(dice_list) + 1]] <- dice_df
+      }
+    }
+  }
+  
+  list(
+    met = bind_rows(met_list),
+    per_img_dice_met = bind_rows(dice_list)
+  )
+}
+```
+
+## file locations
+```{r}
+output_dir <- "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output"
+cs_dir <- file.path(output_dir, "aug_lr_cs_loop")
+key_dir <- file.path(output_dir, "aug_lr_key_loop")
+
+cs_res <- collect_loop_outputs(cs_dir) |>
+  lapply(\(df) mutate(df, dataset = "chem_screen"))
+
+key_res <- collect_loop_outputs(key_dir) |>
+  lapply(\(df) mutate(df, dataset = "keyence"))
+```
+
+
+## chose best with average validation b/w average of mean per-image dice
+
+### Keyence
+```{r}
+cs_per_run_dice <- cs_res$per_img_dice_met |>
+  group_by(split, aug_type, rgb_to_grey, lr, run_dir) |>
+  summarise(
+    mean_dice = mean(single_dice, na.rm = TRUE),
+    median_dice = median(single_dice, na.rm = TRUE),
+    sd_dice = sd(single_dice, na.rm = TRUE),
+    mean_fc = mean(cell_detected_frac, na.rm = TRUE),
+    median_fc = median(cell_detected_frac, na.rm = TRUE),
+    sd_fc = sd(cell_detected_frac, na.rm = TRUE),
+    n = dplyr::n(),
+    .groups = "drop"
+  )
+
+cs_chosen <- cs_per_run_dice |>
+  group_by(aug_type, rgb_to_grey, lr, run_dir) |>
+  summarise(
+    avg_dice = mean(mean_dice, na.rm = TRUE),
+    avg_fc = mean(mean_fc, na.rm = TRUE),
+    .groups = "drop"
+  )|>
+  slice_max(order_by = avg_dice, n=1)
+```
+
+
+## chose best with average validation b/w average of mean per-image dice
+```{r}
+key_per_run_dice <- key_res$per_img_dice_met |>
+  group_by(split, aug_type, rgb_to_grey, lr, run_dir) |>
+  summarise(
+    avg_dice = mean(single_dice, na.rm = TRUE),
+    median_dice = median(single_dice, na.rm = TRUE),
+    sd_dice = sd(single_dice, na.rm = TRUE),
+    avg_fc = mean(cell_detected_frac, na.rm = TRUE),
+    median_fc = median(cell_detected_frac, na.rm = TRUE),
+    sd_fc = sd(cell_detected_frac, na.rm = TRUE),
+    n = dplyr::n(),
+    .groups = "drop"
+  ) |>
+  slice_max(order_by = avg_dice, n=3)
+```
+

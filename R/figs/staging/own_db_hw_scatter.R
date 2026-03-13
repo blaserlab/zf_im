@@ -12,8 +12,16 @@ key_label <- filter_image_df |>
   filter(img_type == "keyence") |>
   slice_head(n=1)
 
-own_db_hw_scatter <- filter_image_df %>%
-  filter(img_type != "uw") %>%
+own_db_hw_scatter <- filter_image_df |>
+  filter(img_type != "uw") |>
+  mutate(
+    img_type = case_when(
+      img_type == "keyence" ~ "keyence",
+      img_type == "chem_screen" & pmax(height, width) <= CHOSEN_CUTOFF ~ "chem_screen",
+      img_type == "chem_screen" & pmax(height, width) > CHOSEN_CUTOFF ~ "chem_screen_large",
+      .default = as.character(img_type)
+    )
+  ) |>
   ggplot(aes(x = height, y = width)) +
   geom_point(
     aes(fill = img_type),
@@ -33,6 +41,8 @@ own_db_hw_scatter <- filter_image_df %>%
     minor_breaks = seq(0, max(filter_image_df$width,  na.rm = TRUE), by = 250)
   ) +
   theme(
+    axis.text.x = element_text(angle = -45, hjust = 0),
+    axis.title.x = element_text(margin = margin(t = 0)),
     panel.grid.major = element_line(linewidth = 0.3, colour = "darkgrey"),
     panel.grid.minor = element_line(linewidth = 0.2, colour = "lightgrey"),
     panel.grid.major.x = element_line(linewidth = 0.3, colour = "darkgrey"),
@@ -55,7 +65,7 @@ own_db_hw_scatter <- filter_image_df %>%
     aes(x = height + 400, y = width + 400,
         label = paste0("Keyence: fixed size\n(n=", n_sets_type, ")")),
     inherit.aes = FALSE,
-    size = 4,
+    size = 3,
     alpha = 0.0,
     label.size = 0.1,
     label.padding = unit(0.15, "lines")
@@ -72,7 +82,7 @@ own_db_hw_scatter <- filter_image_df %>%
   ) +
   annotate(
     "text",
-    x = 500, y = (CHOSEN_CUTOFF + 200),
+    x = 500, y = (CHOSEN_CUTOFF + 300),
     label = paste(CHOSEN_CUTOFF, "px cutoff"),
     vjust = 1.3, hjust = 0.5,
     size = 3.5
