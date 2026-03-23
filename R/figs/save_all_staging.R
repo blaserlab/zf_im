@@ -14,6 +14,8 @@ composition_figs <- list.files(
   full.names = TRUE
 )
 
+purrr::walk(composition_figs, ~ source(.x, local = .GlobalEnv))
+
 save_named_fig_objects(
   figs = composition_figs,
   outpath = figs_out,
@@ -21,4 +23,25 @@ save_named_fig_objects(
   device = device,
   width = 7,
   height = 5
+)
+
+fig_1_panel_path <- "R/figs/composition/fig_1_panel.R"
+fig_2_panel_path <- "R/figs/composition/fig_2_panel.R"
+
+save_named_fig_objects(
+  figs = fig_1_panel_path,
+  outpath = figs_out,
+  envir = .GlobalEnv,
+  device = device,
+  width = 7,
+  height = 5
+)
+
+save_named_fig_objects(
+  figs = fig_2_panel_path,
+  outpath = figs_out,
+  envir = .GlobalEnv,
+  device = device,
+  width = 7,
+  height = 3
 )

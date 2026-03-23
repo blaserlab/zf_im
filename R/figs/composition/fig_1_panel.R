@@ -10,7 +10,7 @@ right_t  <- ds_colormap| lgd_patch +
 right_full <- right_t / ht_patch +
   patchwork::plot_layout(heights = c(1, 3))
 
-left_full <- (own_db_cell_count_violin | gen_ds_bg_fg) / gen_ds_cellwise
+left_full <- gen_ds_cellwise / (gen_ds_bg_fg | own_db_cell_count_violin)
 
 full_top <- (left_full | patchwork::plot_spacer() | right_full) +
   patchwork::plot_layout(widths = c(4, 0.15, 3.5))

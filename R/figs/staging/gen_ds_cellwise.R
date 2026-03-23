@@ -22,8 +22,32 @@ cellwise_metrics <- c(
 )
 
 gen_ds_metrics_hash <- c("area_px" = "Area (Px)",
-                         "roi_vs_bg_z" = "Cell vs. background\nintensity z-score"
+                         "roi_vs_bg_z" = "Cell vs. bg\nintensity z-score"
                          )
+
+median_cell_area_df <- gen_comp_gt_cellwise_df |>
+  mutate(roi_vs_bg_z = (roi_med - outer_med) / outer_mad) |>
+  separate(
+    dataset_id,
+    into  = c("dataset", "subdataset"),
+    sep   = ":",
+    fill  = "right",
+    extra = "merge"
+  ) |>
+  left_join(gen_ds_membership, by = "dataset") |>
+  mutate(
+    dataset = factor(dataset, levels = rownames_gen_ds_heatmap)
+  ) |>
+  filter(!is.na(area_px), is.finite(area_px)) |>
+  group_by(dataset) |>
+  filter(
+    area_px >= quantile(area_px, 0.01),
+    area_px <= quantile(area_px, 0.99)
+  ) |>
+  summarise(
+    median_area_px = median(area_px),
+    .groups = "drop"
+  )
 
 plot_df <- gen_comp_gt_cellwise_df |>
   mutate(roi_vs_bg_z = (roi_med - outer_med) / outer_mad) |>
