@@ -1,6 +1,14 @@
 library(tidyverse)
 library(cowplot)
 
+method_order <- c(
+  "interhuman", "chem_screen", "keyence", "combined",
+  "own_method", "cellpose_sam", "micro_sam", "stardist",
+  "stardist_50", "stardist_75", "stardist_100"
+)
+dataset_order = c("chem_screen", "keyence", "combined")
+
+
 clean_df <- function(df, method, dataset, filter_FPS = FALSE, thresh_val = NULL) {
   df <- readr::read_csv(df, show_col_types = FALSE)
 
@@ -56,11 +64,6 @@ plot_from_spec <- function(
 
   dat <- bind_rows(dfs)
 
-  method_order <- c(
-    "interhuman", "chem_screen", "keyence", "combined",
-    "own_method", "cellpose_sam", "micro_sam", "stardist"
-  )
-  dataset_order = c("chem_screen", "keyence", "combined")
   dataset_order <- intersect(dataset_order, unique(dat$dataset))
   present_order <- intersect(method_order, unique(dat$method))
 
@@ -144,3 +147,162 @@ plot_from_spec <- function(
 }
 
 
+## function for different between cht predictions, adding patches, and OG full-img approch
+plot_delta_from_spec <- function(
+    specs,
+    threshold,
+    delta_variants = c("cht", "patchwise"),
+    delta_label_map = c(
+      cht = "CHT - original",
+      patchwise = "Patchwise - original"
+    ),
+    color_map = c(
+      cht = "darkred",
+      patchwise = "darkblue"
+    ),
+    label_map = method_label_map
+) {
+  specs <- as_tibble(specs)
+
+  if (!"filter_fps" %in% names(specs)) {
+    specs$filter_fps <- TRUE
+  }
+
+  if (!"variant" %in% names(specs)) {
+    stop("specs must contain a 'variant' column with values such as 'original', 'cht', and 'patchwise'.")
+  }
+
+  dfs <- lapply(seq_len(nrow(specs)), function(i) {
+    clean_df(
+      df = specs$df[i],
+      method = specs$method[i],
+      dataset = specs$dataset[i],
+      filter_FPS = specs$filter_fps[i],
+      thresh_val = threshold
+    ) |>
+      dplyr::mutate(variant = specs$variant[i])
+  })
+
+  dat <- bind_rows(dfs)
+
+  present_method_order <- intersect(method_order, unique(dat$method))
+  present_dataset_order <- intersect(dataset_order, unique(dat$dataset))
+  present_delta_order <- intersect(delta_variants, unique(dat$variant))
+
+  metric_df <- dat |>
+    dplyr::mutate(
+      ap = ifelse(tp + fp > 0, tp / (tp + fp), NA_real_),
+      recall = ifelse(tp + fn > 0, tp / (tp + fn), NA_real_),
+      f1 = ifelse(
+        !is.na(ap) & !is.na(recall) & (ap + recall) > 0,
+        2 * ap * recall / (ap + recall),
+        NA_real_
+      )
+    ) |>
+    dplyr::select(file, method, dataset, variant, f1)
+
+  dupes <- metric_df |>
+    dplyr::count(file, method, dataset, variant) |>
+    dplyr::filter(n > 1)
+
+  if (nrow(dupes) > 0) {
+    stop("Non-unique file/method/dataset/variant combinations found after filtering. Check thresholding or duplicate rows.")
+  }
+
+  wide_df <- metric_df |>
+    tidyr::pivot_wider(
+      names_from = variant,
+      values_from = f1
+    )
+
+  if (!"original" %in% names(wide_df)) {
+    stop("No 'original' variant found after pivoting; cannot compute deltas.")
+  }
+
+  missing_delta_vars <- setdiff(delta_variants, names(wide_df))
+  if (length(missing_delta_vars) > 0) {
+    stop(
+      paste0(
+        "These delta variants were not found after pivoting: ",
+        paste(missing_delta_vars, collapse = ", ")
+      )
+    )
+  }
+
+  delta_df <- wide_df |>
+    dplyr::mutate(
+      dplyr::across(
+        dplyr::all_of(delta_variants),
+        ~ .x - original
+      )
+    ) |>
+    dplyr::select(file, method, dataset, dplyr::all_of(delta_variants)) |>
+    tidyr::pivot_longer(
+      cols = dplyr::all_of(delta_variants),
+      names_to = "variant",
+      values_to = "delta_f1"
+    ) |>
+    dplyr::mutate(
+      method = factor(method, levels = present_method_order),
+      dataset = factor(dataset, levels = present_dataset_order),
+      variant = factor(variant, levels = present_delta_order)
+    )
+
+  p <- ggplot(
+    delta_df,
+    aes(x = method, y = delta_f1, fill = variant, colour = variant)
+  ) +
+    geom_hline(
+      yintercept = 0,
+      linetype = "dashed",
+      linewidth = 0.35,
+      colour = "black"
+    ) +
+    geom_boxplot(
+      position = position_dodge(width = 0.75),
+      width = 0.55,
+      outlier.shape = NA,
+      alpha = 0.35,
+      linewidth = 0.3
+    ) +
+    geom_point(
+      position = position_jitterdodge(
+        jitter.width = 0.12,
+        dodge.width = 0.75
+      ),
+      alpha = 0.65,
+      size = 1.2
+    ) +
+    scale_x_discrete(labels = label_map, drop = TRUE) +
+    scale_fill_manual(values = color_map, labels = delta_label_map, drop = TRUE) +
+    scale_colour_manual(values = color_map, labels = delta_label_map, drop = TRUE) +
+    labs(
+      x = "Method",
+      y = expression(Delta * " Per-Image F1 vs. original"),
+      fill = NULL,
+      colour = NULL
+    ) +
+    theme(
+      axis.text.x = element_text(angle = -30, hjust = 0, vjust = 1),
+      strip.background = element_blank(),
+      strip.text = element_text(face = "plain"),
+      axis.title.y.left = element_text(),
+      axis.title.y.right = element_blank(),
+      plot.margin = margin(r = 2 * margin_spacer_right(delta_df$dataset))
+    )
+
+  n_datasets <- dplyr::n_distinct(delta_df$dataset)
+
+  if (n_datasets > 1) {
+    p <- p + facet_grid(
+      . ~ dataset,
+      scales = "free_x",
+      space = "free_x",
+      labeller = labeller(
+        dataset = as_labeller(short_dataset_map)
+      )
+    )
+  }
+
+  p
+}

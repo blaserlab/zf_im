@@ -72,6 +72,9 @@ source(here::here("R", "stats", "functions", "save_named_figs.R"))
 source(here::here("R", "figs", "shared_plotting", "metric_violin_plot.R"))
 method_color_map <- c(
   "stardist"     = "#009E73",
+  "stardist_50" = "#00543D",
+  "stardist_75" = "#33B18F",
+  "stardist_100" = "#99D8C7",
   "micro_sam"    = "#D55E00",
   "combined"   = "#CC79A7",
   "keyence"      = "#E41A1C",
@@ -84,6 +87,9 @@ method_color_map <- c(
 
 method_label_map <- c(
   "stardist"    = "StarDist",
+  "stardist_50" = "StarDist (50%)",
+  "stardist_75" = "StarDist (75%)",
+  "stardist_100" = "StarDist (100%)",
   "micro_sam"   = "Micro-SAM",
   "combined"  = "In-Lab",
   "chem_screen" = "In-Lab",
