@@ -63,6 +63,7 @@ conflict_prefer("select", "dplyr")
 conflict_prefer("rename", "dplyr")
 conflict_prefer("count", "dplyr")
 conflict_prefer("setdiff", "base")
+conflict_prefer("intersect", "base")
 
 # analysis configurations -------------------------------------------------
 # use this section to set graphical themes, color palettes, etc.
