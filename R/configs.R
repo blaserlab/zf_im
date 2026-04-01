@@ -63,7 +63,11 @@ conflict_prefer("select", "dplyr")
 conflict_prefer("rename", "dplyr")
 conflict_prefer("count", "dplyr")
 conflict_prefer("setdiff", "base")
+<<<<<<< HEAD
 conflict_prefer("intersect", "base")
+=======
+conflicted::conflicts_prefer(base::intersect)
+>>>>>>> 657e1c9d8e4b101075f25e29d9e449deee3c019e
 
 # analysis configurations -------------------------------------------------
 # use this section to set graphical themes, color palettes, etc.
@@ -158,10 +162,11 @@ gen_model_train_set <- list(
 )
 
 ## color hash for gen ds comparision
-load("~/xavier_workspace/zf_im/R/stats/intermed_files/gen_ds_pal.Rda")
-load("~/xavier_workspace/zf_im/R/stats/intermed_files/gen_ds_membership.Rda")
+## need to add to package
+load("R/stats/intermed_files/gen_ds_pal.Rda")
+load("R/stats/intermed_files/gen_ds_membership.Rda")
 ## consistent ordering of datsets
-load("~/xavier_workspace/zf_im/R/stats/intermed_files/rownames_gen_ds_heatmap.Rda")
+load("R/stats/intermed_files/rownames_gen_ds_heatmap.Rda")
 
 ## for interhuman results !!
 ## KEYENCE IMAGES
@@ -183,3 +188,4 @@ fs::file_create("R/local_configs.R") # will not overwrite
 
 source("R/local_configs.R")
 
+source("R/figs/shared_plotting/metric_violin_plot.R")

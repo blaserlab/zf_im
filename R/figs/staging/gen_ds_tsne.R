@@ -1,3 +1,8 @@
+## works.
+## I like this figure.  Should work it in
+## should precalculate pcas and save in data pkg
+## avoid using X as a global variable name.  Wrap it in a function if you need to use X.
+
 library(Rtsne)
 
 embed_labelled <- embed_raw |>

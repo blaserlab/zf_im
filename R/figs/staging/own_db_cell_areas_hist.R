@@ -1,3 +1,5 @@
+## works
+
 # histogram of cell areas of our two trained datasets #### ---------------------
 own_db_cell_areas_hist <- own_dbs_cell_simplemetrics_df |>
   group_by(img_type) |>

@@ -1,3 +1,4 @@
+##works but we can make it much cleaner with SummarizedHeatmap.  Complex Hetmap is disgusting.
 library(ComplexHeatmap)
 
 embed_map <- embed_raw |>

@@ -1,3 +1,6 @@
+## works but something takes forever to compute...probably some computations on the big dataframe.
+## recommend storing those calculations as a new object or just overwriting the original object if not otherwise needed.
+
 cellwise_metrics <- c(
   "roi_id",
   "area_px",
