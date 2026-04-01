@@ -1,4 +1,6 @@
-source("/workspace/xavier_workspace/zf_im/R/figs/shared_plotting/metric_violin_plot.R")
+## works
+## moved the source line to configs so it just gets triggered when you source configs.R
+## also use relative file paths whenever possible
 
 ## CHANGE_ME these need to be loaded in as objects and df will simply support df
 ## from package but right now this is not the most updated data so it is our current

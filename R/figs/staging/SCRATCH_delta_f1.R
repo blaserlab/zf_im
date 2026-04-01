@@ -1,4 +1,4 @@
-
+## works
 
 BASE_DIR = "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/gen_swp/full_img/keyence"
 CPSAM_DIR = "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/TEST_gen_model_sweep/full_img/keyence/cellpose_sam_50pct"

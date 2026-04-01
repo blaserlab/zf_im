@@ -780,7 +780,6 @@ R_version	name	version	date_time	hash	binary_location	status
 4.5.2	bladderbatch	1.48.0	2025-11-05T09:51:05Z	eb244dc9a179da0797b1ac296ce57428	/workspace/rst/cache_4_5/library/bladderbatch/1.48.0/eb244dc9a179da0797b1ac296ce57428/bladderbatch	available
 4.5.2	blaseRdata	0.0.0.9013	2025-06-04T14:13:12Z	4281ff4f0b7d7809a03fb4be444733c8	/workspace/rst/cache_4_5/library/blaseRdata/0.0.0.9013/4281ff4f0b7d7809a03fb4be444733c8/blaseRdata	active
 4.5.2	blaseRextras	1.0.2	2026-02-13T15:02:07Z	e41e9743852544da912689b1c9e8849b	/workspace/rst/cache_4_5/library/blaseRextras/1.0.2/e41e9743852544da912689b1c9e8849b/blaseRextras	available
-4.5.2	blaseRtemplates	0.0.0.9223	2026-02-06T21:50:15Z	7e5bdc1b385e2dc525e739767aa62313	/workspace/rst/cache_4_5/library/blaseRtemplates/0.0.0.9223/7e5bdc1b385e2dc525e739767aa62313/blaseRtemplates	active
 4.5.2	blaseRtools	0.0.0.9205	2026-02-25T18:04:00Z	ee1de256e48119b92a0691063d0f461f	/workspace/rst/cache_4_5/library/blaseRtools/0.0.0.9205/ee1de256e48119b92a0691063d0f461f/blaseRtools	active
 4.5.2	blaser.park.datapkg	0.0.0.9002	2025-06-04T23:46:58Z	295f324efebcd1e58af3eda64cab9ecc	/workspace/rst/cache_4_5/library/blaser.park.datapkg/0.0.0.9002/295f324efebcd1e58af3eda64cab9ecc/blaser.park.datapkg	available
 4.5.2	blastula	0.3.6	2026-02-12T07:01:53Z	11a7d8ee20c4b5fbe4d4be8e3d2c6e6f	/workspace/rst/cache_4_5/library/blastula/0.3.6/11a7d8ee20c4b5fbe4d4be8e3d2c6e6f/blastula	available
@@ -2783,7 +2782,7 @@ R_version	name	version	date_time	hash	binary_location	status
 4.5.2	zebrafishRNASeq	1.30.0	2025-11-06T07:53:10Z	69d46eed118bf779e788a637429293f8	/workspace/rst/cache_4_5/library/zebrafishRNASeq/1.30.0/69d46eed118bf779e788a637429293f8/zebrafishRNASeq	available
 4.5.2	zellkonverter	1.20.1	2026-01-03T07:02:22Z	6b06a56b5d58ef39d87efc78c17e7585	/workspace/rst/cache_4_5/library/zellkonverter/1.20.1/6b06a56b5d58ef39d87efc78c17e7585/zellkonverter	available
 4.5.2	zenith	1.12.0	2025-11-05T09:51:54Z	2bc318c0780c47e086a4f7f368c1c044	/workspace/rst/cache_4_5/library/zenith/1.12.0/2bc318c0780c47e086a4f7f368c1c044/zenith	available
-4.5.2	zfcht.cellcounter.datapkg	0.0.0.9002	2026-03-08T23:36:06Z	6f7cace223810bea8bdeb0ca41b65fe6	/workspace/rst/cache_4_5/library/zfcht.cellcounter.datapkg/0.0.0.9002/6f7cace223810bea8bdeb0ca41b65fe6/zfcht.cellcounter.datapkg	available
+4.5.2	zfcht.cellcounter.datapkg	0.0.0.9004	2026-04-01T17:19:47Z	37895834e0dd7fe2df4abcdd6bc34e8d	/workspace/rst/cache_4_5/library/zfcht.cellcounter.datapkg/0.0.0.9004/37895834e0dd7fe2df4abcdd6bc34e8d/zfcht.cellcounter.datapkg	available
 4.5.2	zigg	0.0.2	2025-06-03T22:47:49Z	c907cdd4d03b3d0ea1bbff2fdd7efc49	/workspace/rst/cache_4_5/library/zigg/0.0.2/c907cdd4d03b3d0ea1bbff2fdd7efc49/zigg	available
 4.5.2	zinbwave	1.32.0	2025-11-05T09:51:55Z	572a481f6039129fd45d396cbe06984b	/workspace/rst/cache_4_5/library/zinbwave/1.32.0/572a481f6039129fd45d396cbe06984b/zinbwave	available
 4.5.2	zip	2.3.3	2025-06-03T15:45:32Z	5fb5cef0e3a0f0ae0c1dc3edc033f1e8	/workspace/rst/cache_4_5/library/zip/2.3.3/5fb5cef0e3a0f0ae0c1dc3edc033f1e8/zip	available
