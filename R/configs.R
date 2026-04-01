@@ -63,11 +63,8 @@ conflict_prefer("select", "dplyr")
 conflict_prefer("rename", "dplyr")
 conflict_prefer("count", "dplyr")
 conflict_prefer("setdiff", "base")
-<<<<<<< HEAD
 conflict_prefer("intersect", "base")
-=======
-conflicted::conflicts_prefer(base::intersect)
->>>>>>> 657e1c9d8e4b101075f25e29d9e449deee3c019e
+conflicts_prefer(base::intersect)
 
 # analysis configurations -------------------------------------------------
 # use this section to set graphical themes, color palettes, etc.
@@ -165,7 +162,7 @@ gen_model_train_set <- list(
 ## need to add to package
 load("R/stats/intermed_files/gen_ds_pal.Rda")
 load("R/stats/intermed_files/gen_ds_membership.Rda")
-## consistent ordering of datsets
+## consistent ordering of datasets
 load("R/stats/intermed_files/rownames_gen_ds_heatmap.Rda")
 
 ## for interhuman results !!
