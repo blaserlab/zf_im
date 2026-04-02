@@ -1,6 +1,3 @@
-library(tidyverse)
-library(cowplot)
-
 method_order <- c(
   "interhuman", "chem_screen", "keyence", "combined",
   "own_method", "cellpose_sam", "micro_sam", "stardist",
@@ -46,7 +43,8 @@ plot_from_spec <- function(
     interhuman_agreement_df = NULL,
     color_map = method_color_map,
     label_map = method_label_map,
-    metric_map = metric_hash
+    metric_map = metric_hash,
+    return_table = FALSE
 ) {
   specs <- as_tibble(specs)
 
@@ -89,6 +87,10 @@ plot_from_spec <- function(
     ) |>
     filter(metric %in% metrics) |>
     mutate(metric = factor(metric, levels = metrics))
+
+    if (return_table == TRUE) {
+      return(plot_df)
+    }
 
   p <- ggplot(plot_df, aes(x = method, y = value, fill = method, colour = method)) +
     geom_violin(

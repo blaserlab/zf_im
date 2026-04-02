@@ -25,6 +25,7 @@ f1_comp_fullimg_alt <-  plot_from_spec(
   theme(strip.text.y = element_blank(),
         legend.position = "none")
 
+
 sd_50_pct_spec <- tibble::tribble(
   ~method,    ~dataset,    ~df,                                                                                                                         ~filter_fps,
   "interhuman", "chem_screen", "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/second_annot_images/AC_annotated_10122024_20x_counted/inter_human_agreement_results/interagreement_annika_chemscreen_02162026_10_12_2024.csv", FALSE,
