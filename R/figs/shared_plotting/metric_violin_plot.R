@@ -72,12 +72,12 @@ plot_from_spec <- function(
 
   plot_df <- dat |>
     mutate(
-      ap = ifelse(tp + fp > 0, tp / (tp + fp), NA_real_),
-      recall = ifelse(tp + fn > 0, tp / (tp + fn), NA_real_),
+      ap = ifelse(tp + fp > 0, tp / (tp + fp), 0),
+      recall = ifelse(tp + fn > 0, tp / (tp + fn), 0),
       f1 = ifelse(
         !is.na(ap) & !is.na(recall) & (ap + recall) > 0,
         2 * ap * recall / (ap + recall),
-        NA_real_
+        0
       ),
       method = factor(method, levels = present_order),
       dataset = factor(dataset, levels = dataset_order)
@@ -105,12 +105,19 @@ plot_from_spec <- function(
       color = "black"
     ) +
     geom_point(
-      position = position_jitter(width = 0.2, height = 0),
-      alpha = 0.6,
-      size = 1.2
+      aes(fill = method),
+      shape = 21,
+      colour = "black",
+      stroke = 0.35,
+      alpha = 0.35,
+      size = 1.8,
+      position = position_jitter(width = 0.2, height = 0)
     ) +
     scale_x_discrete(labels = label_map, drop = TRUE) +
-    scale_y_continuous(limits = c(0, 1)) +
+    scale_y_continuous(
+      limits = c(0, 1),
+      expand = expansion(mult = c(0.02, 0.02))
+    ) +
     scale_fill_manual(values = color_map, labels = label_map) +
     scale_colour_manual(values = color_map, labels = label_map) +
     labs(
