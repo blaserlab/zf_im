@@ -127,85 +127,27 @@ find_best_combo <- function(
 
 base_p <- "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/instance_seg_comp"
 paths <- c(
-  file.path(base_p, "chem_screen_comp_inst_seg_temporary_test_dir_022026.csv"),
-  file.path(base_p, "keyence_comp_inst_seg_temporary_test_dir_022026.csv"),
-  file.path(base_p, "uw_comp_inst_seg_uw_images_train_022026.csv")
+  file.path(base_p, "keyence_comp_inst_seg_AI_Manuscript_Images_040326.csv"),
+  file.path(base_p, "chem_screen_comp_inst_seg_AI_Manuscript_Images_040226.csv"),
+  file.path(base_p, "uw_comp_inst_seg_AI_Manuscript_Images_040226.csv")
 )
 
 img_types <- c("keyence",
                "chem_screen",
                "uw")
 
-res <- make_inst_stats(paths, img_types = img_types, threshold_keep = 0.5)
-
-score_col <- "f1_per_img"
-img_types_all <- c("keyence", "chem_screen", "uw")
-fps_imgs <- img_types_all
-
-fps_param_keys <- c("threshold", "thr_relative", "minsize_frac_area", "min_distance_frac_radius")
-
-# A) CC + RECOP: best rgb_to_grey + aug_type per (img_type, inst_type)
-best_rgbaug_cc_recop <- res$inst_stats |>
-  filter(inst_type %in% c("cc","recop"), img_type %in% img_types_all) |>
-  group_by(img_type, inst_type, rgb_to_grey, aug_type) |>
-  summarise(best_score = max(.data[[score_col]], na.rm = TRUE), .groups = "drop") |>
+best_runs <- res$inst_stats |>
   group_by(img_type, inst_type) |>
-  slice_max(best_score, n = 1, with_ties = FALSE) |>
-  ungroup() |>
-  select(img_type, inst_type, rgb_to_grey, aug_type)
-
-# B) FPS: choose one shared param combo across keyence + chem_screen + uw
-best_fps_combo <- res$inst_stats |>
-  filter(inst_type == "fps", img_type %in% fps_imgs) |>
-  group_by(across(all_of(fps_param_keys))) |>
-  summarise(
-    score_mean = mean(.data[[score_col]], na.rm = TRUE),
-    score_min  = min(.data[[score_col]], na.rm = TRUE),
-    .groups = "drop"
-  ) |>
-  slice_max(order_by = score_mean, n = 1, with_ties = FALSE) |>
-  select(all_of(fps_param_keys))
-
-best_fps_combo
-
-# C) FPS: within shared combo, pick best rgb_to_grey + aug_type per img_type
-best_rgbaug_fps <- res$inst_stats |>
-  filter(inst_type == "fps", img_type %in% fps_imgs) |>
-  semi_join(best_fps_combo, by = fps_param_keys) |>
-  group_by(img_type, rgb_to_grey, aug_type) |>
-  summarise(best_score = max(.data[[score_col]], na.rm = TRUE), .groups = "drop") |>
-  group_by(img_type) |>
-  slice_max(best_score, n = 1, with_ties = FALSE) |>
-  ungroup() |>
-  mutate(inst_type = "fps") |>
-  select(img_type, inst_type, rgb_to_grey, aug_type)
-
-# D) Pull per-image rows according to these rules
-per_img_cc_recop <- res$per_image |>
-  filter(inst_type %in% c("cc","recop"), img_type %in% img_types_all) |>
-  inner_join(best_rgbaug_cc_recop, by = c("img_type","inst_type","rgb_to_grey","aug_type")) |>
-  select(img_type, inst_type, file, f1_img)
-
-per_img_fps <- res$per_image |>
-  filter(inst_type == "fps", img_type %in% fps_imgs) |>
-  semi_join(best_fps_combo, by = fps_param_keys) |>
-  inner_join(best_rgbaug_fps, by = c("img_type","inst_type","rgb_to_grey","aug_type")) |>
-  select(img_type, inst_type, file, f1_img)
-
-best_fps <- res$inst_stats |>
-  filter(inst_type == "fps", img_type %in% fps_imgs) |>
-  group_by(img_type) |>
-  slice_max(order_by = .data[[score_col]], n = 1, with_ties = FALSE) |>
+  slice_max(order_by = f1_per_img, n = 1, with_ties = FALSE) |>
   ungroup() |>
   select(
     img_type, inst_type, threshold, rgb_to_grey, aug_type,
     thr_relative, minsize_frac_area, min_distance_frac_radius
   )
 
-per_img_fps <- res$per_image |>
-  filter(inst_type == "fps", img_type %in% fps_imgs) |>
+per_img_best <- res$per_image |>
   inner_join(
-    best_fps,
+    best_runs,
     by = c(
       "img_type", "inst_type", "threshold", "rgb_to_grey", "aug_type",
       "thr_relative", "minsize_frac_area", "min_distance_frac_radius"
@@ -213,9 +155,8 @@ per_img_fps <- res$per_image |>
   ) |>
   select(img_type, inst_type, file, f1_img)
 
-# --- ensure paired data (same image has cc/recop/fps) ---
 per_wide <- per_img_best |>
-  pivot_wider(names_from = inst_type, values_from = f1_img) |>
+  tidyr::pivot_wider(names_from = inst_type, values_from = f1_img) |>
   filter(!is.na(cc) & !is.na(recop) & !is.na(fps))
 
 # --- paired Wilcoxon tests per img_type ---
@@ -261,6 +202,9 @@ sum_df <- per_img_best |>
     .groups = "drop"
   )
 
+sum_df <- sum_df |>
+  left_join(average_cell_area, by = "img_type")
+
 # --- base y for bracket placement (per facet) ---
 y_base <- sum_df |>
   group_by(img_type) |>
@@ -291,7 +235,17 @@ method_levels <- c("cc", "recop", "fps")
 sum_df <- sum_df |>
   mutate(inst_type = factor(inst_type, levels = method_levels))
 
-ggplot(sum_df, aes(x = inst_type, y = mean_f1_img, fill = img_type)) +
+facet_area_labs <- average_cell_area |>
+  mutate(
+    facet_lab = paste0(
+      short_dataset_map[img_type],
+      "\nμ area ", mean_cell_size, "px²"
+      )
+  ) |>
+  select(img_type, facet_lab) |>
+  tibble::deframe()
+
+SCRATCH_inst_seg_comp <- ggplot(sum_df, aes(x = inst_type, y = mean_f1_img, fill = img_type)) +
   geom_col(
     width = 0.7,
     colour = "black", linewidth = 0.2
@@ -300,7 +254,7 @@ ggplot(sum_df, aes(x = inst_type, y = mean_f1_img, fill = img_type)) +
     aes(ymin = mean_f1_img - se_f1, ymax = mean_f1_img + se_f1),
     width = 0.2
   ) +
-  facet_wrap(~ img_type, labeller = as_labeller(short_dataset_map)) +
+  facet_wrap(~ img_type, labeller = as_labeller(facet_area_labs)) +
   ggpubr::stat_pvalue_manual(
     p_annot,
     label = "label",
@@ -313,13 +267,16 @@ ggplot(sum_df, aes(x = inst_type, y = mean_f1_img, fill = img_type)) +
   ) +
   labs(x = "Method", y = "Mean F1 per image (±SE)") +
   scale_x_discrete(labels = inst_label_map) +
-  scale_y_continuous(limits = c(0, 1.25)) +
   gen_ds_patch_theme +
   theme(
     legend.position = "none",
     axis.text.x = element_text(size = 9, angle = -45, hjust = 0, vjust = 1),
     plot.margin = margin(r = margin_spacer_right(sum_df$inst_type))
   ) +
-  scale_fill_manual(values = method_color_map, guide = "none")
+  scale_fill_manual(values = method_color_map, guide = "none") +
+  scale_y_continuous(
+    limits = c(0, 1.25),
+    breaks = c(0.25, 0.50, 0.75, 1.00)
+  )
 
 

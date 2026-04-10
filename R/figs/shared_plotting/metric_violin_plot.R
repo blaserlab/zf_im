@@ -1,6 +1,7 @@
 method_order <- c(
   "interhuman", "chem_screen", "keyence", "combined",
   "own_method", "cellpose_sam", "micro_sam", "stardist",
+  "stardist_noscale",
   "stardist_50", "stardist_75", "stardist_100"
 )
 dataset_order = c("chem_screen", "keyence", "combined")
@@ -287,7 +288,7 @@ plot_delta_from_spec <- function(
     scale_colour_manual(values = color_map, labels = delta_label_map, drop = TRUE) +
     labs(
       x = "Method",
-      y = expression(Delta * " Per-Image F1 vs. original"),
+      y = expression(Delta * " Per-Image F1 vs. full-img"),
       fill = NULL,
       colour = NULL
     ) +

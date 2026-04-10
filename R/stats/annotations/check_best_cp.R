@@ -1,7 +1,7 @@
 library(tidyverse)
 
 BASE_DIR <- "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/gen_swp/full_img"
-keyence_ns_dir <- file.path(BASE_DIR, "keyence", "cellpose_sam_noscale")
+keyence_ns_dir <- file.path(BASE_DIR, "keyence", "cellpose_sam_50pct")
 chem_screen_ns_dir <- file.path(BASE_DIR, "chem_screen", "cellpose_sam_noscale")
 
 get_best <- function(root_dir) {

@@ -30,7 +30,11 @@ sd_50_pct_spec <- tibble::tribble(
   ~method,    ~dataset,    ~df,                                                                                                                         ~filter_fps,
   "interhuman", "chem_screen", "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/second_annot_images/AC_annotated_10122024_20x_counted/inter_human_agreement_results/interagreement_annika_chemscreen_02162026_10_12_2024.csv", FALSE,
   "interhuman", "keyence", "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/second_annot_images/AC_annotated_06172024/inter_human_agreement_results/interagreement_annika_keyence_02162026_06172024.csv", FALSE,
+  "stardist_noscale", "keyence", "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/gen_swp/full_img/keyence/stardist_noscale/stardist_validation_04022026_inst_metrics.csv", FALSE,
+  "stardist_noscale", "chem_screen", "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/gen_swp/full_img/chem_screen/stardist_noscale/stardist_validation_04022026_inst_metrics.csv", FALSE,
   "stardist_50", "keyence", "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/gen_swp/full_img/keyence/stardist_50pct/val_stardist_vers_fluo_finetune_start_2D_versatile_fluo_03232026_ap_metrics.csv", FALSE,
+  "stardist_75", "keyence", "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/gen_swp/full_img/keyence/stardist_75pct/val_stardist_vers_fluo_finetune_start_2D_versatile_fluo_03232026_ap_metrics.csv", FALSE,
+  "stardist_100", "keyence", "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/gen_swp/full_img/keyence/stardist_100pct/val_stardist_vers_fluo_finetune_start_2D_versatile_fluo_03242026_ap_metrics.csv", FALSE,
   "stardist_50", "chem_screen", "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/gen_swp/full_img/chem_screen/stardist_50pct/val_stardist_vers_fluo_finetune_start_2D_versatile_fluo_03272026_ap_metrics.csv", FALSE,
 )
 
