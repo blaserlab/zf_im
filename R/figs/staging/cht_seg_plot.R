@@ -1,10 +1,10 @@
 plot_cht_results_multi <- function(
     data_obj,
     metric_lab_map = c(
-      cell_detected_frac = "% Cells in\nCHT Pred",
+      cell_detected_frac = "% Cells in\nPred CHT",
       single_dice = "DICE"
     ),
-    y_lab = "Validation image\nmetric value"
+    y_lab = "Score"
 ) {
   all_df <- data_obj$data
   all_df <- all_df %>%
@@ -12,18 +12,18 @@ plot_cht_results_multi <- function(
 
   mean_df <- data_obj$mean_data
 
-  ggplot() +
+  plot <- ggplot() +
     geom_col(
       data = mean_df,
       aes(x = metric, y = mean_value, fill = method),
       alpha = 0.4,
       color = "black",
-      width = 0.65
+      width = 0.8
     ) +
     geom_errorbar(
       data = mean_df,
       aes(x = metric, ymin = ymin, ymax = ymax),
-      width = 0.15,
+      width = 0.2,
       linewidth = 0.4,
       color = "black"
     ) +
@@ -44,13 +44,16 @@ plot_cht_results_multi <- function(
     scale_x_discrete(labels = metric_lab_map) +
     scale_fill_manual(values = method_color_map, labels = method_label_map) +
     scale_colour_manual(values = method_color_map, labels = method_label_map) +
-    theme(
-      legend.position = "none",
-      axis.text.x = element_text(angle = -30, hjust = 0, vjust = 1),
-      strip.background = element_blank(),
-      strip.text = element_text(face = "plain"),
-      axis.title.y.left = element_text(),
-      axis.title.y.right = element_blank()
-    )
+    theme_x30 +
+    theme(legend.position = "none")
+  return(plot)
 }
 cht_seg_plot <- plot_cht_results_multi(chosen_cht_model_val_data)
+
+
+f <- chosen_cht_model_val_data$data |>
+  distinct(dataset, .keep_all = T)
+
+
+k <- best_current_own_runs |>
+  distinct(best_json_path, .keep_all = T)

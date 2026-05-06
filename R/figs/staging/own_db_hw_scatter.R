@@ -43,7 +43,8 @@ own_db_hw_scatter <- filter_image_df |>
     minor_breaks = seq(0, max(filter_image_df$width,  na.rm = TRUE), by = 250)
   ) +
   theme(
-    axis.text.x = element_text(angle = -45, hjust = 0),
+    axis.text.x = element_text(size = 7, angle = -30, hjust = 0),
+    axis.text. = element_text(size = 7),
     axis.title.x = element_text(margin = margin(t = 0)),
     panel.grid.major = element_line(linewidth = 0.3, colour = "darkgrey"),
     panel.grid.minor = element_line(linewidth = 0.2, colour = "lightgrey"),

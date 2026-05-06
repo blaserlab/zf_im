@@ -1,21 +1,24 @@
+plot_best_inf_cp_sd_noleg <- plot_best_inf_cp_sd +
+  guides(
 
-ht_grob <- grid::grid.grabExpr(draw(gen_ds_heatmap))
-ht_patch <- patchwork::wrap_elements(full = ht_grob)
-lgd_grob2 <- grid::grid.grabExpr(ComplexHeatmap::draw(lgd))
-lgd_patch <- patchwork::wrap_elements(full = lgd_grob2)
+    fill = "none",
+    color = "none",
+    shape = "none",
+    linetype = "none",
+    alpha = "none"
+  ) +
+  theme(legend.position = "none")
 
-right_t  <- ds_colormap| lgd_patch +
-  patchwork::plot_layout(widths = c(4, 1))
-
-right_full <- right_t / ht_patch +
-  patchwork::plot_layout(heights = c(1, 3))
-
-left_full <- gen_ds_cellwise / (gen_ds_bg_fg | own_db_cell_count_violin)
-
-full_top <- (left_full | patchwork::plot_spacer() | right_full) +
-  patchwork::plot_layout(widths = c(4, 0.15, 3.5))
-
-fig_1_panel <- full_top / f1_comp_fullimg +
-  patchwork::plot_layout(heights = c(3.5, 1.5))
-
-
+fig_1_panel <- wrap_plots(
+  test_inf_cp_sd_combined,
+  plot_best_inf_cp_sd_noleg,
+  ncol = 2,
+  widths = c(1, 1.5),
+  guides = "collect"
+) &
+  theme(
+    legend.position = "bottom",
+    legend.justification = "left",
+    legend.key.size = unit(9, "pt"),
+    plot.margin = margin(5, 20, 5, 5)
+  )

@@ -87,13 +87,18 @@ col_fun <- circlize::colorRamp2(
   c("grey95", "#7F0000")
 )
 
+hc <- hclust(as.dist(1 - dataset_mat), method = "average")
+
 ## heatmap
 gen_ds_heatmap <- Heatmap(
   dataset_mat,
   col = col_fun,
   name = "Mean pairwise\ncosine similarity",
-  cluster_rows = FALSE,
-  cluster_columns = FALSE,
+  cluster_rows = hc,
+  cluster_columns = hc,
+  show_row_dend = TRUE,
+  show_column_dend = TRUE,
+
   rect_gp = grid::gpar(col = "white"),
   top_annotation = ha_top,
   left_annotation = ha_left,
@@ -105,6 +110,28 @@ gen_ds_heatmap <- Heatmap(
   column_title_side = "bottom",
 )
 
+hc <- hclust(as.dist(1 - dataset_mat), method = "average")
+
+gen_ds_heatmap_large <- Heatmap(
+  dataset_mat,
+  col = col_fun,
+  name = "Mean pairwise\ncosine similarity",
+
+  cluster_rows = hc,
+  cluster_columns = hc,
+  show_row_dend = TRUE,
+  show_column_dend = TRUE,
+
+  rect_gp = grid::gpar(col = "white"),
+  top_annotation = ha_top,
+  left_annotation = ha_left,
+  show_heatmap_legend = FALSE,
+  column_title = "Dataset",
+  column_title_gp = gpar(fontsize = 10, fontface = "bold"),
+  row_names_gp = gpar(fontsize = 10),
+  column_names_gp = gpar(fontsize = 10),
+  column_title_side = "bottom"
+)
 lgd <- Legend(
   title = "Mean pairwise\ncosine similarity",
   col_fun = col_fun,

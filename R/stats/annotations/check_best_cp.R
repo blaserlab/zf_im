@@ -1,8 +1,9 @@
 library(tidyverse)
-
+## this check is for our NO SCALE CELLPOSE SAM finetuning -- reran across many hyperparams
 BASE_DIR <- "~/network/X/Labs/Blaser/share/shared_projects/AI_Manuscript_Images/output/gen_swp/full_img"
 keyence_ns_dir <- file.path(BASE_DIR, "keyence", "cellpose_sam_50pct")
 chem_screen_ns_dir <- file.path(BASE_DIR, "chem_screen", "cellpose_sam_noscale")
+cmd_ns_dir <- file.path(BASE_DIR, "combined", "cellpose_sam_noscale")
 
 get_best <- function(root_dir) {
   combined <- list.dirs(root_dir, recursive = FALSE, full.names = TRUE) |>
@@ -44,4 +45,4 @@ get_best <- function(root_dir) {
 
 k_check <- get_best(keyence_ns_dir)
 cs_check <- get_best(chem_screen_ns_dir)
-
+cbd_check <- get_best(cmd_ns_dir)

@@ -1,4 +1,4 @@
-
+library(patchwork)
 # output directories
 figs_out <- "~/network/X/Labs/Blaser/staff/xavier/manuscripts/zf_im/figs/r_pdf"
 tables_out <- "~/network/X/Labs/Blaser/staff/xavier/manuscripts/zf_im/figs/r_table"
@@ -6,24 +6,42 @@ tables_out <- "~/network/X/Labs/Blaser/staff/xavier/manuscripts/zf_im/figs/r_tab
 device <- "pdf"
 
 # graphical parameters ####
-main_fontsize = 10
+main_fontsize <- 9
+axis_title_fontsize <- 9
+axis_text_fontsize <- 8
+strip_text_fontsize <- 8
+legend_title_fontsize <- 9
+legend_text_fontsize <- 8
+title_fontsize <- 10
+subtitle_fontsize <- 8.5
+caption_fontsize <- 7.5
+
 theme_set(
   theme_cowplot(font_size = main_fontsize) +
     theme(
-      axis.title = element_text(size = 10),
-      axis.text = element_text(size = 8.5),
-      strip.text = element_text(size = 8.5),
-      legend.title = element_text(size = 9),
-      legend.text = element_text(size = 8.5),
-      plot.title = element_text(size = 10, face = "bold"),
-      plot.subtitle = element_text(size = 8.5),
-      plot.caption = element_text(size = 7.5),
+      axis.title = element_text(size = axis_title_fontsize),
+      axis.text = element_text(size = axis_text_fontsize),
+      strip.text = element_text(size = strip_text_fontsize),
+      legend.title = element_text(size = legend_title_fontsize),
+      legend.text = element_text(size = legend_text_fontsize),
+      plot.title = element_text(size = title_fontsize, face = "bold"),
+      plot.subtitle = element_text(size = subtitle_fontsize),
+      plot.caption = element_text(size = caption_fontsize),
       plot.margin = margin(1.5, 1.5, 1.5, 1.5),
       panel.spacing = unit(0.4, "lines"),
-      legend.key.size = unit(0.55, "lines"),
-      legend.spacing.y = unit(0.15, "lines"),
+      legend.key.size = unit(0.7, "lines"),
+      legend.spacing.y = unit(0.2, "lines"),
       strip.background = element_blank()
     )
+)
+
+theme_x30 <- theme(
+  axis.text.x = element_text(
+    size = axis_text_fontsize,
+    angle = -30,
+    hjust = 0,
+    vjust = 1
+  )
 )
 
 ## to fix rotation issue https://stackoverflow.com/questions/70791096/x-axis-labels-cut-off-in-ggplot-when-rotating
@@ -46,13 +64,11 @@ gen_ds_patch_theme <- theme(
 
 options(Biostrings.coloring = F)
 
-update_geom_defaults("point", list(size = 1.2, stroke = 0.2))
-update_geom_defaults("line",  list(linewidth = 0.35))
-update_geom_defaults("segment", list(linewidth = 0.35))
-update_geom_defaults("boxplot", list(linewidth = 0.35, outlier.size = 0.8))
-update_geom_defaults("text", list(size = 2.8))
-
-
+update_geom_defaults("point", list(size = 1.3, stroke = 0.25))
+update_geom_defaults("line",  list(linewidth = 0.4))
+update_geom_defaults("segment", list(linewidth = 0.4))
+update_geom_defaults("boxplot", list(linewidth = 0.4, outlier.size = 0.9))
+update_geom_defaults("text", list(size = 3.0))
 
 # conflicts ---------------------------------------------------------------
 # resolve conflicting function names here
@@ -71,7 +87,7 @@ conflicts_prefer(base::intersect)
 
 source(here::here("R", "stats", "functions", "interhuman_agree_sum.R"))
 source(here::here("R", "stats", "functions", "save_named_figs.R"))
-source(here::here("R", "figs", "shared_plotting", "metric_violin_plot.R"))
+
 method_color_map <- c(
   "stardist"     = "#009E73",
   "stardist_noscale" = "#99D8C7",
@@ -84,8 +100,9 @@ method_color_map <- c(
   "chem_screen"  = "#B8860B",
   "chem_screen_large" = "#533c05",
   "cellpose_sam" = "#0072B2",
-  "global"       = "black",
-  "uw" = "#984EA3"
+  "own_method" = "#CC79A7",
+  "uw" = "#984EA3",
+  "interhuman" = "grey50"
 )
 
 method_label_map <- c(
@@ -100,38 +117,44 @@ method_label_map <- c(
   "keyence"     = "In-Lab",
   "cellpose_sam"= "Cellpose SAM",
   "interhuman" = "Human\nagreement",
-  "uw"      = "Cross Genotype (Alt Micrscope, Reporter)"
+  "uw"      = "Cross Genotype (Alt Micrscope, Reporter)",
+  "own_method" = "U-Net Based",
+  "model_spec" = "Dataset\nspecific",
+  "combined" = "Combined"
 )
 
 long_method_label_map <- c(
   "stardist"    = "StarDist",
   "micro_sam"   = "Micro-SAM",
   "combined"  = "Custom (Combined)",
-  "chem_screen" = "In-Lab (Chem-Screen Only)",
   "keyence"     = "In-Lab (Keyence Only)",
+  "chem_screen" = "In-Lab (Chem-Screen Only)",
   "cellpose_sam"= "Cellpose SAM",
   "interhuman" = "Human\nagreement",
   "uw"      = "Cross Genotype (Alt Micrscope, Reporter)"
 )
 
 short_dataset_map <- c(
-  "chem_screen" = "Chem Screen",
   "keyence"     = "Keyence",
+  "chem_screen" = "Chem Screen",
   "combined" = "Combined",
-  "uw"          = "OOB: Cross Genotype"
+  "uw"          = "Out-of-Domain"
 )
 
 inst_label_map <- c(
-  "cc"    = "CC",
   "recop" = "Cellpose",
-  "fps"   = "Marker\nWatershed"
+  "cc"    = "CC",
+  "fps"   = "Watershed"
 )
+inst_levels <- c("recop", "cc", "fps")
 
 inst_pattern_map <- c(
   "cc"    = "stripe",
   "recop" = "crosshatch",
   "fps"   = "none"
 )
+
+
 
 metric_hash <- c(
   'ap'=" Per-Image Precision",
@@ -147,6 +170,49 @@ metric_hash <- c(
   'recall_per_img'="Mean Recall per Image"
 )
 
+
+variants = c("full_img", "cht", "patchwise")
+variant_label_map = c(
+  full_img = "Full image",
+  cht = "CHT",
+  patchwise = "CHT + patch",
+  own_method = "U-Net Based"
+)
+variant_shape_map <- c(
+  patchwise = 15,  # square
+  full_img = 16,   # filled circle
+  cht = 17         # filled triangle
+)
+
+variant_color_map = c(
+  full_img = "darkgoldenrod",
+  cht = "darkred",
+  patchwise = "darkblue",
+  interhuman = "grey50",
+  own_method = "#CC79A7"
+)
+
+method_order <- c(
+  "interhuman", "chem_screen", "keyence", "combined",
+  "own_method", "cellpose_sam", "micro_sam", "stardist",
+  "stardist_noscale",
+  "stardist_50", "stardist_75", "stardist_100"
+)
+
+dataset_order = c("keyence", "chem_screen", "combined")
+
+loss_color_map <- setNames(
+  brewer.pal(4, "Dark2"),
+  c("tversky", "soft_dice", "weighted_bce", "dice_bce")
+)
+
+loss_fxn_map <- c(
+  'tversky'= 'Tversky .3/.7',
+  'soft_dice' = 'Dice',
+  'weighted_bce' ="WM BCE",
+  'dice_bce' = 'Dice+BCE'
+)
+
 ## current hash for which generalist models were trained on what dataset
 gen_model_train_set <- list(
   chem_screen = c("chem_screen"),
@@ -159,6 +225,40 @@ gen_model_train_set <- list(
                    "omnipose","livecell"),
   stardist    = c("dsb")
 )
+
+## runs everytime -- gets our best models per group
+best_json_path_per_dataset <- own_hspc_validation_all |>
+  filter(inst_seg_type == "fps") |>
+  filter(abs(threshold - 0.5) < 1e-3) |>
+  mutate(
+    recall = if_else(tp + fn == 0, 0, tp / (tp + fn)),
+    precision = if_else(tp + fp == 0, 0, tp / (tp + fp)),
+    f1 = if_else(precision + recall == 0, 0, 2 * precision * recall / (precision + recall)),
+    ap = if_else(tp + fp + fn == 0, 0, tp / (tp + fp + fn))
+  ) |>
+  group_by(dataset, best_json_path) |>
+  summarise(mean_f1 = mean(f1, na.rm = TRUE), .groups = "drop") |>
+  group_by(dataset) |>
+  slice_max(order_by = mean_f1, n = 1, with_ties = FALSE) |>
+  ungroup() |>
+  pull(best_json_path) |>
+  as.list()
+
+best_current_own_runs <- own_hspc_validation_all |>
+  filter(inst_seg_type == "fps" & abs(threshold - 0.5) < 1e-3 & best_json_path %in% best_json_path_per_dataset) |>
+  mutate(
+    method = "own_method",
+    count = tp + fn,
+    recall = if_else(tp + fn == 0, 0, tp / (tp + fn)),
+    precision = if_else(tp + fp == 0, 0, tp / (tp + fp)),
+    f1 = if_else(precision + recall == 0, 0, 2 * precision * recall / (precision + recall)),
+    ap = if_else(tp + fp + fn == 0, 0, tp / (tp + fp + fn))
+  )
+
+## unique roots
+uniq_val_rts <- unique(full_img_ns_met_df$root_name)
+k_val_roots <- uniq_val_rts[grepl("^runx_mcherry", uniq_val_rts)]
+cs_val_roots <-  uniq_val_rts[!grepl("^runx_mcherry", uniq_val_rts)]
 
 ## color hash for gen ds comparision
 ## need to add to package
@@ -185,6 +285,6 @@ chem_screen_per_image_tbl <- chem_screen_res$per_image
 
 fs::file_create("R/local_configs.R") # will not overwrite
 
+source("R/pptx_configs.R")
 source("R/local_configs.R")
-
-source("R/figs/shared_plotting/metric_violin_plot.R")
+source("R/figs/shared_plotting/cp_metric_plotting.R")
