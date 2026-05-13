@@ -61,7 +61,6 @@ summarise_and_get_best_run_df <- function(
       precision = if_else(tp + fp == 0, 0, tp / (tp + fp)),
       recall = if_else(tp + fn == 0, 0, tp / (tp + fn)),
       f1 = if_else(precision + recall == 0, 0, 2 * precision * recall / (precision + recall)),
-
       precision_in_cht = if_else(tp_in_cht + fp_in_cht == 0, 0, tp_in_cht / (tp_in_cht + fp_in_cht)),
       recall_in_cht = if_else(tp_in_cht + fn_in_cht == 0, 0, tp_in_cht / (tp_in_cht + fn_in_cht)),
       f1_in_cht = if_else(
@@ -132,6 +131,7 @@ summarise_and_get_best_run_df <- function(
 plot_run_summary_jitter_facet_model <- function(
     stardist_summary,
     cellpose_summary,
+    microsam_summary,
     dataset_map,
     y_limits = c(0, 1),
     palette_name = "Dark2",
@@ -144,15 +144,23 @@ plot_run_summary_jitter_facet_model <- function(
         model = "StarDist",
         shape_group = as.character(pretrained_model)
       ),
+
     cellpose_summary |>
       dplyr::mutate(
         model = "Cellpose-SAM",
         shape_group = "Cellpose-SAM"
+      ),
+
+    microsam_summary |>
+      dplyr::mutate(
+        model = "microSAM vit_b_lm",
+        shape_group = "microSAM vit_b_lm"
       )
   ) |>
     dplyr::mutate(
-      model = factor(model, levels = c("StarDist", "Cellpose-SAM")),
-      dataset = factor(dataset, levels = names(dataset_map))
+      model = factor(model, levels = c("StarDist", "Cellpose-SAM", "microSAM")),
+      dataset = factor(dataset, levels = names(dataset_map)),
+      rel_scale = factor(rel_scale)
     )
 
   best_pts <- combined_summary |>
@@ -170,7 +178,7 @@ plot_run_summary_jitter_facet_model <- function(
     ggplot2::aes(
       x = model,
       y = mean_f1,
-      color = factor(rel_scale),
+      color = rel_scale,
       shape = shape_group
     )
   ) +
@@ -195,8 +203,8 @@ plot_run_summary_jitter_facet_model <- function(
     interhuman_plot_df <- interhuman_df |>
       tidyr::crossing(
         model = factor(
-          c("StarDist", "Cellpose-SAM"),
-          levels = c("StarDist", "Cellpose-SAM")
+          c("StarDist", "Cellpose-SAM", "microSAM"),
+          levels = c("StarDist", "Cellpose-SAM", "microSAM")
         )
       ) |>
       dplyr::mutate(
@@ -236,7 +244,8 @@ plot_run_summary_jitter_facet_model <- function(
       values = c(
         "2D_versatile_fluo" = 16,
         "2D_paper_dsb2018" = 17,
-        "Cellpose-SAM" = 16
+        "Cellpose-SAM" = 15,
+        "microSAM" = 18
       ),
       drop = TRUE
     ) +
@@ -246,9 +255,9 @@ plot_run_summary_jitter_facet_model <- function(
     ) +
     ggplot2::labs(
       x = NULL,
-      y = "Mean F1 per Param Combo",
+      y = "Mean F1 per parameter combination",
       color = "Relative scale",
-      shape = "Model"
+      shape = "Model / pretrained model"
     ) +
     theme(
       axis.text.x = ggplot2::element_text(
@@ -258,6 +267,7 @@ plot_run_summary_jitter_facet_model <- function(
       )
     )
 }
+
 cellpose_sam_res <- summarise_and_get_best_run_df(
   cellpose_inf,
   run_cols = c(
@@ -275,9 +285,28 @@ cellpose_sam_summary <- cellpose_sam_res$summary_df
 stardist_res <- summarise_and_get_best_run_df(stardist_inf, run_cols = c( "pretrained_model", "normalize_low", "normalize_high", "rel_scale", "stardist_base_scale", "effective_scale", "nms_thresh", "prob_thresh", "stardist_avg_diameter", "estimated_dataset_diameter", "crop_to_cht_bbox", "cht_bbox_halo", "dataset" ) )
 stardist_summary <- stardist_res$summary_df
 
+ms_sam_res <- summarise_and_get_best_run_df(
+  microsam_inf,
+  run_cols = c(
+    "rel_scale",
+    "tile_shape",
+    "halo",
+    "mode",
+    "center_distance_threshold",
+    "boundary_distance_threshold",
+    "foreground_threshold",
+    "distance_smoothing",
+    "foreground_smoothing",
+    "dataset"
+  )
+)
+
+ms_summary <- ms_sam_res$summary_df
+
 test_inf_cp_sd_combined <- plot_run_summary_jitter_facet_model(
   stardist_summary = stardist_summary,
   cellpose_summary = cellpose_sam_summary,
+  microsam_summary = ms_summary,
   dataset_map = inf_dataset_map,
   y_limits = metric_y_limits,
   palette_name = scale_palette_name,
@@ -314,12 +343,6 @@ make_f1_boxplot_multi <- function(
       source = dataset
     )
 
-  # -----------------------------
-  # Model rows
-  # model_list should be a named list like:
-  # list(stardist = stardist_inf_best,
-  #      cellpose_sam = cellpose_inf_best)
-  # -----------------------------
   model_df <- purrr::imap_dfr(model_list, function(df, method_nm) {
     df |>
       dplyr::group_by(dataset, file) |>
@@ -343,9 +366,6 @@ make_f1_boxplot_multi <- function(
       )
   })
 
-  # -----------------------------
-  # Combine
-  # -----------------------------
   select_cols <- intersect(names(ihm), names(model_df))
 
   combined_df <- dplyr::bind_rows(
@@ -382,10 +402,6 @@ make_f1_boxplot_multi <- function(
     )
   }
 
-  # -----------------------------
-  # Highlight median model image
-  # (not interhuman)
-  # -----------------------------
   median_df <- combined_df |>
     dplyr::filter(plot_method != "interhuman") |>
     dplyr::group_by(source, plot_method) |>

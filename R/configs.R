@@ -77,6 +77,7 @@ conflict_prefer("filter", "dplyr")
 conflict_prefer("lag", "dplyr")
 conflict_prefer("select", "dplyr")
 conflict_prefer("rename", "dplyr")
+conflict_prefer("filter", "dplyr")
 conflict_prefer("count", "dplyr")
 conflict_prefer("setdiff", "base")
 conflict_prefer("intersect", "base")
@@ -154,8 +155,6 @@ inst_pattern_map <- c(
   "fps"   = "none"
 )
 
-
-
 metric_hash <- c(
   'ap'=" Per-Image Precision",
   'tp'="True Positive",
@@ -169,7 +168,6 @@ metric_hash <- c(
   'prec_per_img'="Mean Precision per Image",
   'recall_per_img'="Mean Recall per Image"
 )
-
 
 variants = c("full_img", "cht", "patchwise")
 variant_label_map = c(
