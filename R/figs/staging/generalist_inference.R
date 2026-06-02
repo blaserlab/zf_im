@@ -148,17 +148,17 @@ plot_run_summary_jitter_facet_model <- function(
     cellpose_summary |>
       dplyr::mutate(
         model = "Cellpose-SAM",
-        shape_group = "Cellpose-SAM"
+        shape_group = "cpsam"
       ),
 
     microsam_summary |>
       dplyr::mutate(
-        model = "microSAM vit_b_lm",
-        shape_group = "microSAM vit_b_lm"
+        model = "Micro-SAM",
+        shape_group = "vit_b_lm"
       )
   ) |>
     dplyr::mutate(
-      model = factor(model, levels = c("StarDist", "Cellpose-SAM", "microSAM")),
+      model = factor(model, levels = c("StarDist", "Cellpose-SAM", "Micro-SAM")),
       dataset = factor(dataset, levels = names(dataset_map)),
       rel_scale = factor(rel_scale)
     )
@@ -203,8 +203,8 @@ plot_run_summary_jitter_facet_model <- function(
     interhuman_plot_df <- interhuman_df |>
       tidyr::crossing(
         model = factor(
-          c("StarDist", "Cellpose-SAM", "microSAM"),
-          levels = c("StarDist", "Cellpose-SAM", "microSAM")
+          c("StarDist", "Cellpose-SAM", "Micro-SAM"),
+          levels = c("StarDist", "Cellpose-SAM", "Micro-SAM")
         )
       ) |>
       dplyr::mutate(
@@ -244,8 +244,8 @@ plot_run_summary_jitter_facet_model <- function(
       values = c(
         "2D_versatile_fluo" = 16,
         "2D_paper_dsb2018" = 17,
-        "Cellpose-SAM" = 15,
-        "microSAM" = 18
+        "cpsam" = 15,
+        "vit_b_lm" = 18
       ),
       drop = TRUE
     ) +
@@ -255,13 +255,13 @@ plot_run_summary_jitter_facet_model <- function(
     ) +
     ggplot2::labs(
       x = NULL,
-      y = "Mean F1 per parameter combination",
+      y = "Mean F1 per param combo",
       color = "Relative scale",
-      shape = "Model / pretrained model"
+      shape = "Pretrained model"
     ) +
     theme(
       axis.text.x = ggplot2::element_text(
-        angle = -30,
+        angle = -20,
         hjust = 0,
         vjust = 1
       )
@@ -303,7 +303,7 @@ ms_sam_res <- summarise_and_get_best_run_df(
 
 ms_summary <- ms_sam_res$summary_df
 
-test_inf_cp_sd_combined <- plot_run_summary_jitter_facet_model(
+test_generalist_inf_combined <- plot_run_summary_jitter_facet_model(
   stardist_summary = stardist_summary,
   cellpose_summary = cellpose_sam_summary,
   microsam_summary = ms_summary,
@@ -500,10 +500,11 @@ make_f1_boxplot_multi <- function(
     )
 }
 
-plot_best_inf_cp_sd <- make_f1_boxplot_multi(
+plot_best_generalist <- make_f1_boxplot_multi(
   model_list = list(
     stardist = stardist_inf_best,
-    cellpose_sam = cellpose_inf_best
+    cellpose_sam = cellpose_inf_best,
+    micro_sam = microsam_inf_best
   ),
   method_label_map = method_label_map,
   method_color_map = method_color_map,

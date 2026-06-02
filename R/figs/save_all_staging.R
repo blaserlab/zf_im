@@ -41,7 +41,7 @@ save_named_fig_objects(
   envir = .GlobalEnv,
   device = device,
   width = 7.5,
-  height = 3
+  height = 4
 )
 
 figs = save_named_fig_objects(
@@ -83,6 +83,11 @@ gt::gtsave(
 )
 
 gt::gtsave(
+  microsam_param_gt,
+  file.path(tables_out, "micro_sam_inference_tested_parameters.pdf")
+)
+
+gt::gtsave(
   stardist_param_gt,
   file.path(tables_out,"stardist_inference_tested_parameters.png")
 )
@@ -91,3 +96,21 @@ gt::gtsave(
   cellpose_param_gt,
   file.path(tables_out, "cellpose_sam_inference_tested_parameters.png")
 )
+
+gt::gtsave(
+  microsam_param_gt,
+  file.path(tables_out, "micro_sam_inference_tested_parameters.png")
+)
+
+gt::gtsave(
+  generalist_rescale_table,
+  file.path(tables_out, "generalist_rescale_table.png")
+)
+
+gt::gtsave(
+  generalist_rescale_table,
+  file.path(tables_out, "generalist_rescale_table.pdf")
+)
+
+
+

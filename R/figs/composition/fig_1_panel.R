@@ -1,4 +1,4 @@
-plot_best_inf_cp_sd_noleg <- plot_best_inf_cp_sd +
+plot_best_generalist_noleg <- plot_best_generalist +
   guides(
 
     fill = "none",
@@ -10,8 +10,8 @@ plot_best_inf_cp_sd_noleg <- plot_best_inf_cp_sd +
   theme(legend.position = "none")
 
 fig_1_panel <- wrap_plots(
-  test_inf_cp_sd_combined,
-  plot_best_inf_cp_sd_noleg,
+  test_generalist_inf_combined,
+  plot_best_generalist_noleg,
   ncol = 2,
   widths = c(1, 1.5),
   guides = "collect"

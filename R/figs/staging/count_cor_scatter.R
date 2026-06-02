@@ -75,10 +75,10 @@ make_count_correlation_plot <- function(
         ci_high = unname(ci[2]),
         label = paste0(
           "r = ", sprintf("%.2f", r_val), "\n",
-          "\u03b2\u2081 = ", sprintf("%.2f", beta1), "\n",
-          "[", sprintf("%.2f", ci[1]), ", ", sprintf("%.2f", ci[2]), "]"
+          "slope = ", sprintf("%.2f", beta1), "\n",
+          "95%CI:[", sprintf("%.2f", ci[1]), ", ", sprintf("%.2f", ci[2]), "]"
         )
-      )
+        )
     }) |>
     dplyr::ungroup()
 
@@ -117,7 +117,7 @@ make_count_correlation_plot <- function(
       vjust = -0.3,
       size = 3.0,
       lineheight = 0.95
-    ) +
+      ) +
     ggplot2::facet_grid(
        dataset_source ~ comparison,
       labeller = ggplot2::labeller(

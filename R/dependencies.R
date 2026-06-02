@@ -2,6 +2,7 @@
 
 suppressPackageStartupMessages(library("conflicted"))
 suppressPackageStartupMessages(library("blaseRtools"))
+suppressPackageStartupMessages(library("blaseRtemplates"))
 suppressPackageStartupMessages(library("blaseRdata"))
 suppressPackageStartupMessages(library("tidyverse"))
 suppressPackageStartupMessages(library("monocle3"))
@@ -17,6 +18,7 @@ suppressPackageStartupMessages(library("ggtext"))
 # load and attach packages ------------------------------------------------
 
 library("blaseRtemplates")
+library("blaseRtools")
 library("conflicted")
 library("tidyverse")
 library("gert")
