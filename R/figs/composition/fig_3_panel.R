@@ -1,3 +1,10 @@
+inst_goal_diam_plot <- inst_goal_diam_plot +
+  theme(
+    legend.position = "inside",
+    legend.position.inside = c(0, 1.2),  # tweak x/y to sit just above panels
+    legend.direction = "horizontal"
+    )
+
 facet_small <- theme(  strip.text.x = element_text(size = 8),
                        strip.text.y = element_text(size = 8)
                        )
@@ -5,7 +12,7 @@ facet_small <- theme(  strip.text.x = element_text(size = 8),
 fig_3_top_tight <- (
   own_db_hw_scatter |
     cht_seg_plot |
-    inst_seg_comp
+    inst_goal_diam_plot
 ) +
   patchwork::plot_layout(widths = c(1, 1.5, 1.5)) &
   theme(
@@ -13,7 +20,6 @@ fig_3_top_tight <- (
     strip.text.x = element_text(size = 8, lineheight = 0.9),
     strip.text.y = element_text(size = 8),
     panel.spacing = unit(0.15, "lines"),
-    plot.margin = margin(0, 0, -4, 0)
   )
 fig_3_top_tight2 <- fig_3_top_tight &
   theme(

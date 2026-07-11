@@ -1,6 +1,5 @@
 plot_best_generalist_noleg <- plot_best_generalist +
   guides(
-
     fill = "none",
     color = "none",
     shape = "none",
@@ -8,6 +7,14 @@ plot_best_generalist_noleg <- plot_best_generalist +
     alpha = "none"
   ) +
   theme(legend.position = "none")
+
+test_generalist_inf_combined <- test_generalist_inf_combined +
+  guides(
+    shape = guide_legend(
+      ncol = 2,
+      title.position = "top"
+    )
+  )
 
 fig_1_panel <- wrap_plots(
   test_generalist_inf_combined,

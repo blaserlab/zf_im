@@ -1,46 +1,3 @@
-# mean_train_param <- gen_comp_pw_full_img_rt_df |> group_by(method, variant, dataset) |>
-#   dplyr::summarise(
-#     mean_train_param = mean(trainable_parameters, na.rm = TRUE))
-#
-# mean_train_param_own <- own_hspc_runtime_all |>
-#   dplyr::summarise(
-#     mean_train_param = mean(trainable_parameters, na.rm = TRUE))
-#
-# mean_train_param <- gen_comp_pw_full_img_rt_df |>
-#   group_by(method, variant, dataset) |>
-#   dplyr::summarise(
-#     mean_train_param = mean(trainable_parameters, na.rm = TRUE),
-#     .groups = "drop"
-#   )
-#
-# mean_train_param_own <- own_hspc_runtime_all |>
-#   dplyr::summarise(
-#     mean_train_param = mean(trainable_parameters, na.rm = TRUE),
-#     .groups = "drop"
-#   ) |>
-#   mutate(
-#     method = "own_method",
-#     variant = "own_method",
-#     dataset = "combined"
-#   )
-#
-# train_param_plot_df <- bind_rows(
-#   mean_train_param,
-#   mean_train_param_own
-# )
-#
-
-# ggplot(
-#   train_param_plot_df,
-#   aes(x = method, y = mean_train_param, fill = variant)
-# ) +
-#   geom_col(position = "dodge") +
-#   facet_wrap(~dataset) +
-#   labs(
-#     x = NULL,
-#     y = "Mean trainable parameters"
-#   )
-
 rt_summary_gen_swp <- gen_comp_pw_full_img_rt_df |>
   dplyr::group_by(method, variant, dataset) |>
   dplyr::summarise(
@@ -48,43 +5,55 @@ rt_summary_gen_swp <- gen_comp_pw_full_img_rt_df |>
     gpu_gb_seconds = sum(gpu_vram_peak_gb * epoch_seconds, na.rm = TRUE),
     gpu_gb_hours = gpu_gb_seconds / 3600,
     mean_gpu_vram_gb_weighted = gpu_gb_seconds / total_epoch_seconds,
+    mean_train_param = mean(trainable_parameters, na.rm = TRUE),
     .groups = "drop"
-  ) |>
-  filter(!is.na(mean_gpu_vram_gb_weighted)) |>
-  filter(!(method == "cellpose_sam" & variant == "cht"))
+  )
 
 met_summary_gen_swp <- gen_comp_pw_full_img_met_df |>
+  dplyr::filter(method != "interhuman") |>
   dplyr::group_by(method, variant, dataset) |>
   dplyr::summarise(
     mean_f1 = mean(f1, na.rm = TRUE),
     .groups = "drop"
   ) |>
-  dplyr::filter(method != "interhuman") |>
-  dplyr::left_join(rt_summary_gen_swp, by = c("method", "variant", "dataset"))
+  dplyr::left_join(
+    rt_summary_gen_swp,
+    by = c("method", "variant", "dataset")
+  )
+
 
 best_own_model_rt <- own_hspc_runtime_all |>
-  filter(best_json_path %in% best_json_path_per_dataset) |>
-  mutate(method = "own_method") |>
+  dplyr::filter(best_json_path %in% best_json_path_per_dataset) |>
+  dplyr::mutate(method = "own_method") |>
   dplyr::group_by(method, variant, dataset) |>
   dplyr::summarise(
     total_epoch_seconds = sum(epoch_seconds, na.rm = TRUE),
     gpu_gb_seconds = sum(gpu_vram_peak_gb * epoch_seconds, na.rm = TRUE),
     gpu_gb_hours = gpu_gb_seconds / 3600,
     mean_gpu_vram_gb_weighted = gpu_gb_seconds / total_epoch_seconds,
+    mean_train_param = mean(trainable_parameters, na.rm = TRUE),
     .groups = "drop"
   )
 
 own_met_summary <- best_current_own_runs |>
+  dplyr::mutate(method = "own_method") |>
+  dplyr::filter(method != "interhuman") |>
   dplyr::group_by(method, variant, dataset) |>
   dplyr::summarise(
     mean_f1 = mean(f1, na.rm = TRUE),
     .groups = "drop"
   ) |>
-  dplyr::filter(method != "interhuman") |>
-  dplyr::left_join(best_own_model_rt, by = c("method", "variant", "dataset"))
+  dplyr::left_join(
+    best_own_model_rt,
+    by = c("method", "variant", "dataset")
+  )
 
-met_summary <- rbind(own_met_summary, met_summary_gen_swp) |>
-  mutate(
+
+met_summary <- dplyr::bind_rows(
+  own_met_summary,
+  met_summary_gen_swp
+) |>
+  dplyr::mutate(
     dataset = factor(dataset, levels = c("chem_screen", "keyence", "combined"))
   )
 
@@ -125,11 +94,11 @@ train_cost_f1 <- ggplot(
   ) +
   labs(
     x = "Peak GPU GB x hours",
-    y = "Mean F1",
+    y = "Mean F1 per Param Combo",
     color = "Method"
   ) +
   facet_wrap(~ dataset, labeller = as_labeller(short_dataset_map)) +
-  theme(legend.position = "none")
+  theme(legend.position = "right")
 
 variant_legend_plot <- ggplot(
   met_summary,
@@ -141,7 +110,6 @@ variant_legend_plot <- ggplot(
     labels = variant_label_map,
     name = "Preprocess"
   ) +
-  theme_void() +
   theme(
     legend.position = "top"
   )

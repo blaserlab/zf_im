@@ -10,7 +10,8 @@ make_count_correlation_plot <- function(
     cs_val_roots,
     short_dataset_map,
     shape_map_in,
-    fill_map_in
+    fill_map_in,
+    include_ci = F
 ) {
   ih_df <- full_img_ns_met_df |>
     dplyr::filter(method == "interhuman") |>
@@ -32,7 +33,7 @@ make_count_correlation_plot <- function(
       ),
       comparison = dplyr::case_when(
         dataset == "combined" ~ "Combined",
-        dataset %in% c("keyence", "chem_screen") ~ "Model-specific",
+        dataset %in% c("keyence", "chem_screen") ~ "Dataset-specific",
         TRUE ~ NA_character_
       ),
       pred_count = tp + fp
@@ -51,7 +52,7 @@ make_count_correlation_plot <- function(
     dplyr::mutate(
       comparison = factor(
         comparison,
-        levels = c("Second annotator", "Model-specific", "Combined")
+        levels = c("Second annotator", "Combined", "Dataset-specific")
       ),
       dataset_source = factor(
         dataset_source,
@@ -75,8 +76,18 @@ make_count_correlation_plot <- function(
         ci_high = unname(ci[2]),
         label = paste0(
           "r = ", sprintf("%.2f", r_val), "\n",
-          "slope = ", sprintf("%.2f", beta1), "\n",
-          "95%CI:[", sprintf("%.2f", ci[1]), ", ", sprintf("%.2f", ci[2]), "]"
+          "slope = ", sprintf("%.2f", beta1),
+          if (include_ci) {
+            paste0(
+              "\nCI: [",
+              sprintf("%.2f", ci[1]),
+              ", ",
+              sprintf("%.2f", ci[2]),
+              "]"
+            )
+          } else {
+            ""
+          }
         )
         )
     }) |>
@@ -130,9 +141,8 @@ make_count_correlation_plot <- function(
       y = NULL
     ) +
     theme(
-      legend.position = "none",
-      plot.margin = margin(5.5, 12, 5.5, 5.5)
-    )
+      legend.position = "none"
+      )
   return(plot)
   }
 
@@ -145,4 +155,3 @@ count_cor_scatter <- make_count_correlation_plot(
   other_shape_map,
   other_fill_map
 )
-

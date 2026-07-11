@@ -40,8 +40,8 @@ save_named_fig_objects(
   outpath = figs_out,
   envir = .GlobalEnv,
   device = device,
-  width = 7.5,
-  height = 4
+  width = 5.5,
+  height = 2.5
 )
 
 figs = save_named_fig_objects(

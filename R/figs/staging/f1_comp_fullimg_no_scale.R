@@ -12,7 +12,7 @@ f1_comp_fullimg_no_scale <- plot_metrics_from_df (
 ) +
   theme(legend.position = "none",
         plot.title = element_text(hjust = 0.5)) +
-  labs(title = "Finetuning: No Rescaling", x = NULL,
-       y = "Per-Img F1 IoU 0.5") +
+  labs(title = NULL, x = NULL,
+       y = "F1 @ IoU 0.5") +
   scale_y_continuous(position = "left")
 

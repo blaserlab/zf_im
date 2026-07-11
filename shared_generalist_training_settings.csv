@@ -1,0 +1,10 @@
+setting,value
+Datasets,"Keyence, Chem Screen, Combined"
+Preprocessing variants,"full_img, cht, patchwise"
+Model-selection metric,tuning-set F1 at IoU >= 0.5
+Checkpoint selection,highest tuning-set F1
+Post-processing threshold selection,highest tuning-set F1
+Final evaluation,Independent test set only
+Evaluation interval,every 10 epochs where applicable
+Early stopping,50 epochs without tuning-set F1 improvement where applicable
+Primary metric,per-image F1 at IoU >= 0.5

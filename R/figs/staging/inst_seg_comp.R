@@ -138,6 +138,6 @@ plot_inst_seg_summary <- function(inst_obj, average_cell_area = NULL) {
 }
 
 inst_seg_comp <- plot_inst_seg_summary(
-  inst_comparision_obj,
+  inst_comparision_obj_upd_uw_loading,
   average_cell_area = average_cell_area
 )

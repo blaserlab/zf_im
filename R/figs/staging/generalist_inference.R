@@ -1,27 +1,44 @@
+
+
 inf_dataset_map <- c(
-  "keyence"     = "Keyence",
-  "chem_screen" = "Chem Screen\n(Cropped to CHT)"
-  )
+  keyence = "Keyence",
+  chem_screen = "Chem Screen\n(Cropped to CHT)"
+)
+
 inf_dataset_order <- names(inf_dataset_map)
 
 scale_palette_name <- "Dark2"
-metric_y_limits <- c(0,1)
+metric_x_limits <- c(0, 0.8)
 
-## for interhuman results
 interhuman_vals <- full_img_ns_met_df |>
   dplyr::filter(method == "interhuman") |>
   dplyr::group_by(dataset) |>
-  dplyr::summarise(interhuman_f1 = mean(f1, na.rm = TRUE), .groups = "drop")
+  dplyr::summarise(
+    interhuman_f1 = mean(f1, na.rm = TRUE),
+    .groups = "drop"
+  )
 
-get_rel_scale_colors <- function(x, palette_name = scale_palette_name) {
+get_rel_scale_colors <- function(x, palette_name = "Dark2") {
   levs <- sort(unique(as.character(x)), na.last = TRUE)
+  levs <- levs[!is.na(levs)]
+
   n <- length(levs)
-  base_cols <- brewer.pal(max(3, min(8, n)), palette_name)
+
+  if (n == 0) {
+    return(character(0))
+  }
+
+  base_cols <- RColorBrewer::brewer.pal(
+    n = max(3, min(8, n)),
+    name = palette_name
+  )
+
   cols <- if (n <= length(base_cols)) {
     base_cols[seq_len(n)]
   } else {
-    colorRampPalette(base_cols)(n)
+    grDevices::colorRampPalette(base_cols)(n)
   }
+
   stats::setNames(cols, levs)
 }
 
@@ -34,51 +51,82 @@ summarise_and_get_best_run_df <- function(
 ) {
   stopifnot(is.character(run_cols))
 
+  missing_cols <- setdiff(c("file", "threshold", "tp", "fp", "fn", run_cols), names(df))
+
+  if (length(missing_cols) > 0) {
+    stop(
+      "Missing required columns: ",
+      paste(missing_cols, collapse = ", ")
+    )
+  }
+
   df_thresh <- df |>
-    filter(abs(threshold - threshold_value) < threshold_tol)
+    dplyr::filter(abs(threshold - threshold_value) < threshold_tol)
 
   summary_df <- df_thresh |>
-    group_by(file, across(all_of(run_cols))) |>
-    summarise(
+    dplyr::group_by(file, dplyr::across(dplyr::all_of(run_cols))) |>
+    dplyr::summarise(
       tp = sum(tp, na.rm = TRUE),
       fp = sum(fp, na.rm = TRUE),
       fn = sum(fn, na.rm = TRUE),
 
-      tp_in_cht = sum(tp_in_cht, na.rm = TRUE),
-      fp_in_cht = sum(fp_in_cht, na.rm = TRUE),
-      fn_in_cht = sum(fn_in_cht, na.rm = TRUE),
+      tp_in_cht = if ("tp_in_cht" %in% names(df_thresh)) sum(tp_in_cht, na.rm = TRUE) else NA_real_,
+      fp_in_cht = if ("fp_in_cht" %in% names(df_thresh)) sum(fp_in_cht, na.rm = TRUE) else NA_real_,
+      fn_in_cht = if ("fn_in_cht" %in% names(df_thresh)) sum(fn_in_cht, na.rm = TRUE) else NA_real_,
 
-      tp_out_cht = sum(tp_out_cht, na.rm = TRUE),
-      fp_out_cht = sum(fp_out_cht, na.rm = TRUE),
-      fn_out_cht = sum(fn_out_cht, na.rm = TRUE),
+      tp_out_cht = if ("tp_out_cht" %in% names(df_thresh)) sum(tp_out_cht, na.rm = TRUE) else NA_real_,
+      fp_out_cht = if ("fp_out_cht" %in% names(df_thresh)) sum(fp_out_cht, na.rm = TRUE) else NA_real_,
+      fn_out_cht = if ("fn_out_cht" %in% names(df_thresh)) sum(fn_out_cht, na.rm = TRUE) else NA_real_,
 
-      ap = mean(ap, na.rm = TRUE),
-      ap_in_cht = mean(ap_in_cht, na.rm = TRUE),
-      ap_out_cht = mean(ap_out_cht, na.rm = TRUE),
+      ap = if ("ap" %in% names(df_thresh)) mean(ap, na.rm = TRUE) else NA_real_,
+      ap_in_cht = if ("ap_in_cht" %in% names(df_thresh)) mean(ap_in_cht, na.rm = TRUE) else NA_real_,
+      ap_out_cht = if ("ap_out_cht" %in% names(df_thresh)) mean(ap_out_cht, na.rm = TRUE) else NA_real_,
+
       .groups = "drop"
     ) |>
-    mutate(
-      precision = if_else(tp + fp == 0, 0, tp / (tp + fp)),
-      recall = if_else(tp + fn == 0, 0, tp / (tp + fn)),
-      f1 = if_else(precision + recall == 0, 0, 2 * precision * recall / (precision + recall)),
-      precision_in_cht = if_else(tp_in_cht + fp_in_cht == 0, 0, tp_in_cht / (tp_in_cht + fp_in_cht)),
-      recall_in_cht = if_else(tp_in_cht + fn_in_cht == 0, 0, tp_in_cht / (tp_in_cht + fn_in_cht)),
-      f1_in_cht = if_else(
+    dplyr::mutate(
+      precision = dplyr::if_else(tp + fp == 0, 0, tp / (tp + fp)),
+      recall = dplyr::if_else(tp + fn == 0, 0, tp / (tp + fn)),
+      f1 = dplyr::if_else(
+        precision + recall == 0,
+        0,
+        2 * precision * recall / (precision + recall)
+      ),
+
+      precision_in_cht = dplyr::if_else(
+        is.na(tp_in_cht + fp_in_cht) | tp_in_cht + fp_in_cht == 0,
+        0,
+        tp_in_cht / (tp_in_cht + fp_in_cht)
+      ),
+      recall_in_cht = dplyr::if_else(
+        is.na(tp_in_cht + fn_in_cht) | tp_in_cht + fn_in_cht == 0,
+        0,
+        tp_in_cht / (tp_in_cht + fn_in_cht)
+      ),
+      f1_in_cht = dplyr::if_else(
         precision_in_cht + recall_in_cht == 0,
         0,
         2 * precision_in_cht * recall_in_cht / (precision_in_cht + recall_in_cht)
       ),
 
-      precision_out_cht = if_else(tp_out_cht + fp_out_cht == 0, 0, tp_out_cht / (tp_out_cht + fp_out_cht)),
-      recall_out_cht = if_else(tp_out_cht + fn_out_cht == 0, 0, tp_out_cht / (tp_out_cht + fn_out_cht)),
-      f1_out_cht = if_else(
+      precision_out_cht = dplyr::if_else(
+        is.na(tp_out_cht + fp_out_cht) | tp_out_cht + fp_out_cht == 0,
+        0,
+        tp_out_cht / (tp_out_cht + fp_out_cht)
+      ),
+      recall_out_cht = dplyr::if_else(
+        is.na(tp_out_cht + fn_out_cht) | tp_out_cht + fn_out_cht == 0,
+        0,
+        tp_out_cht / (tp_out_cht + fn_out_cht)
+      ),
+      f1_out_cht = dplyr::if_else(
         precision_out_cht + recall_out_cht == 0,
         0,
         2 * precision_out_cht * recall_out_cht / (precision_out_cht + recall_out_cht)
       )
     ) |>
-    group_by(across(all_of(run_cols))) |>
-    summarise(
+    dplyr::group_by(dplyr::across(dplyr::all_of(run_cols))) |>
+    dplyr::summarise(
       mean_tp = mean(tp, na.rm = TRUE),
       mean_fp = mean(fp, na.rm = TRUE),
       mean_fn = mean(fn, na.rm = TRUE),
@@ -110,14 +158,22 @@ summarise_and_get_best_run_df <- function(
       .groups = "drop"
     )
 
+  if (!metric_to_rank %in% names(summary_df)) {
+    stop("metric_to_rank not found in summary_df: ", metric_to_rank)
+  }
+
   best_run <- summary_df |>
-    group_by(dataset) |>
-    slice_max(.data[[metric_to_rank]], n = 1, with_ties = FALSE) |>
-    ungroup()
+    dplyr::group_by(dataset) |>
+    dplyr::slice_max(
+      order_by = .data[[metric_to_rank]],
+      n = 1,
+      with_ties = FALSE
+    ) |>
+    dplyr::ungroup()
 
   best_run_df <- df_thresh |>
-    semi_join(
-      best_run |> select(all_of(run_cols)),
+    dplyr::semi_join(
+      best_run |> dplyr::select(dplyr::all_of(run_cols)),
       by = run_cols
     )
 
@@ -126,146 +182,6 @@ summarise_and_get_best_run_df <- function(
     best_run = best_run,
     best_run_df = best_run_df
   )
-}
-
-plot_run_summary_jitter_facet_model <- function(
-    stardist_summary,
-    cellpose_summary,
-    microsam_summary,
-    dataset_map,
-    y_limits = c(0, 1),
-    palette_name = "Dark2",
-    interhuman_df = NULL
-) {
-
-  combined_summary <- dplyr::bind_rows(
-    stardist_summary |>
-      dplyr::mutate(
-        model = "StarDist",
-        shape_group = as.character(pretrained_model)
-      ),
-
-    cellpose_summary |>
-      dplyr::mutate(
-        model = "Cellpose-SAM",
-        shape_group = "cpsam"
-      ),
-
-    microsam_summary |>
-      dplyr::mutate(
-        model = "Micro-SAM",
-        shape_group = "vit_b_lm"
-      )
-  ) |>
-    dplyr::mutate(
-      model = factor(model, levels = c("StarDist", "Cellpose-SAM", "Micro-SAM")),
-      dataset = factor(dataset, levels = names(dataset_map)),
-      rel_scale = factor(rel_scale)
-    )
-
-  best_pts <- combined_summary |>
-    dplyr::group_by(model, dataset) |>
-    dplyr::slice_max(mean_f1, n = 1, with_ties = FALSE) |>
-    dplyr::ungroup()
-
-  color_vals <- get_rel_scale_colors(
-    combined_summary$rel_scale,
-    palette_name = palette_name
-  )
-
-  p_combined <- ggplot2::ggplot(
-    combined_summary,
-    ggplot2::aes(
-      x = model,
-      y = mean_f1,
-      color = rel_scale,
-      shape = shape_group
-    )
-  ) +
-    ggplot2::geom_jitter(
-      width = 0.15,
-      height = 0,
-      alpha = 0.7,
-      size = 2.5
-    ) +
-    ggplot2::geom_point(
-      data = best_pts,
-      ggplot2::aes(x = model, y = mean_f1),
-      inherit.aes = FALSE,
-      shape = 21,
-      size = 5,
-      stroke = 1.2,
-      fill = NA,
-      color = "black"
-    )
-
-  if (!is.null(interhuman_df)) {
-    interhuman_plot_df <- interhuman_df |>
-      tidyr::crossing(
-        model = factor(
-          c("StarDist", "Cellpose-SAM", "Micro-SAM"),
-          levels = c("StarDist", "Cellpose-SAM", "Micro-SAM")
-        )
-      ) |>
-      dplyr::mutate(
-        dataset = factor(dataset, levels = names(dataset_map))
-      )
-
-    p_combined <- p_combined +
-      ggplot2::geom_point(
-        data = interhuman_plot_df,
-        ggplot2::aes(x = model, y = interhuman_f1),
-        inherit.aes = FALSE,
-        shape = 95,
-        size = 10,
-        color = "black"
-      ) +
-      ggplot2::geom_text(
-        data = interhuman_plot_df,
-        ggplot2::aes(
-          x = model,
-          y = interhuman_f1,
-          label = sprintf("%.2f", interhuman_f1)
-        ),
-        inherit.aes = FALSE,
-        nudge_x = 0.18,
-        size = 3
-      )
-  }
-
-  p_combined +
-    ggplot2::facet_wrap(
-      ~dataset,
-      nrow = 1,
-      labeller = ggplot2::as_labeller(dataset_map)
-    ) +
-    ggplot2::scale_color_manual(values = color_vals) +
-    ggplot2::scale_shape_manual(
-      values = c(
-        "2D_versatile_fluo" = 16,
-        "2D_paper_dsb2018" = 17,
-        "cpsam" = 15,
-        "vit_b_lm" = 18
-      ),
-      drop = TRUE
-    ) +
-    ggplot2::scale_y_continuous(
-      limits = y_limits,
-      expand = ggplot2::expansion(mult = c(0.02, 0.02))
-    ) +
-    ggplot2::labs(
-      x = NULL,
-      y = "Mean F1 per param combo",
-      color = "Relative scale",
-      shape = "Pretrained model"
-    ) +
-    theme(
-      axis.text.x = ggplot2::element_text(
-        angle = -20,
-        hjust = 0,
-        vjust = 1
-      )
-    )
 }
 
 cellpose_sam_res <- summarise_and_get_best_run_df(
@@ -282,7 +198,25 @@ cellpose_sam_res <- summarise_and_get_best_run_df(
 
 cellpose_sam_summary <- cellpose_sam_res$summary_df
 
-stardist_res <- summarise_and_get_best_run_df(stardist_inf, run_cols = c( "pretrained_model", "normalize_low", "normalize_high", "rel_scale", "stardist_base_scale", "effective_scale", "nms_thresh", "prob_thresh", "stardist_avg_diameter", "estimated_dataset_diameter", "crop_to_cht_bbox", "cht_bbox_halo", "dataset" ) )
+stardist_res <- summarise_and_get_best_run_df(
+  stardist_inf,
+  run_cols = c(
+    "pretrained_model",
+    "normalize_low",
+    "normalize_high",
+    "rel_scale",
+    "stardist_base_scale",
+    "effective_scale",
+    "nms_thresh",
+    "prob_thresh",
+    "stardist_avg_diameter",
+    "estimated_dataset_diameter",
+    "crop_to_cht_bbox",
+    "cht_bbox_halo",
+    "dataset"
+  )
+)
+
 stardist_summary <- stardist_res$summary_df
 
 ms_sam_res <- summarise_and_get_best_run_df(
@@ -303,237 +237,270 @@ ms_sam_res <- summarise_and_get_best_run_df(
 
 ms_summary <- ms_sam_res$summary_df
 
-test_generalist_inf_combined <- plot_run_summary_jitter_facet_model(
+plot_generalist_inf_allpoints_star_best <- function(
+    stardist_summary,
+    cellpose_summary,
+    microsam_summary,
+    dataset_map,
+    dataset_order = names(dataset_map),
+    y_limits = c(0, 0.85),
+    palette_name = "Dark2",
+    interhuman_df = NULL,
+    jitter_width = 0.14,
+    interhuman_label_offset = 0.025,
+    show_best_star = TRUE
+) {
+
+  scale_levels <- c(
+    "Native",
+    "0.25×",
+    "0.50×",
+    "0.75×",
+    "1.0×",
+    "1.5×"
+  )
+
+  rescaled_levels <- setdiff(scale_levels, "Native")
+
+  rescaled_cols <- RColorBrewer::brewer.pal(
+    n = max(3, length(rescaled_levels)),
+    name = palette_name
+  )[seq_along(rescaled_levels)]
+
+  fill_vals <- c(
+    "Native" = "#BDBDBD",
+    stats::setNames(rescaled_cols, rescaled_levels)
+  )
+
+  names(fill_vals) <- scale_levels
+
+  method_levels <- c(
+    "Cellpose-SAM",
+    "Micro-SAM",
+    "StarDist-fluo",
+    "StarDist-dsb2018"
+  )
+
+  combined_summary <- dplyr::bind_rows(
+    stardist_summary |>
+      dplyr::mutate(
+        method_family = dplyr::case_when(
+          pretrained_model == "2D_versatile_fluo" ~ "StarDist-fluo",
+          pretrained_model == "2D_paper_dsb2018" ~ "StarDist-dsb2018",
+          TRUE ~ as.character(pretrained_model)
+        )
+      ),
+
+    cellpose_summary |>
+      dplyr::mutate(
+        method_family = "Cellpose-SAM"
+      ),
+
+    microsam_summary |>
+      dplyr::mutate(
+        method_family = "Micro-SAM"
+      )
+  ) |>
+    dplyr::filter(dataset %in% dataset_order) |>
+    dplyr::mutate(
+      dataset = factor(dataset, levels = dataset_order),
+      method_family = factor(method_family, levels = method_levels),
+
+      rel_scale_label = dplyr::case_when(
+        is.na(rel_scale) ~ "Native",
+        as.character(rel_scale) %in% c("0.25") ~ "0.25×",
+        as.character(rel_scale) %in% c("0.5", "0.50") ~ "0.50×",
+        as.character(rel_scale) %in% c("0.75") ~ "0.75×",
+        as.character(rel_scale) %in% c("1", "1.0") ~ "1.0×",
+        as.character(rel_scale) %in% c("1.5", "1.50") ~ "1.5×",
+        TRUE ~ as.character(rel_scale)
+      ),
+
+      rel_scale_label = factor(
+        rel_scale_label,
+        levels = scale_levels
+      )
+    )
+
+  best_pts <- combined_summary |>
+    dplyr::filter(method_family != "StarDist-dsb2018") |>
+    dplyr::group_by(dataset, method_family) |>
+    dplyr::slice_max(
+      order_by = mean_f1,
+      n = 1,
+      with_ties = FALSE
+    ) |>
+    dplyr::ungroup()
+
+  p <- ggplot2::ggplot(
+    combined_summary,
+    ggplot2::aes(
+      x = method_family,
+      y = mean_f1,
+      fill = rel_scale_label
+    )
+  ) +
+    ggplot2::geom_point(
+      shape = 21,
+      colour = "grey20",
+      stroke = 0.25,
+      alpha = 0.50,
+      size = 1.5,
+      position = ggplot2::position_jitter(
+        width = jitter_width,
+        height = 0,
+        seed = 1
+      ),
+      show.legend = TRUE
+    )
+
+  if (!is.null(interhuman_df)) {
+    interhuman_plot_df <- interhuman_df |>
+      dplyr::filter(dataset %in% dataset_order) |>
+      dplyr::mutate(
+        dataset = factor(dataset, levels = dataset_order),
+        method_family = factor("StarDist-dsb2018", levels = method_levels),
+        interhuman_label_y = interhuman_f1 - interhuman_label_offset,
+        interhuman_label = "Inter-human agreement"
+      )
+
+    p <- p +
+      ggplot2::geom_hline(
+        data = interhuman_plot_df,
+        ggplot2::aes(yintercept = interhuman_f1),
+        inherit.aes = FALSE,
+        linetype = "dashed",
+        linewidth = 0.35,
+        colour = "grey35"
+      ) +
+      ggplot2::geom_text(
+        data = interhuman_plot_df,
+        ggplot2::aes(
+          x = method_family,
+          y = interhuman_label_y,
+          label = interhuman_label
+        ),
+        inherit.aes = FALSE,
+        hjust = 1.0,
+        vjust = 1.0,
+        size = 2.1,
+        colour = "grey35"
+      )
+  }
+
+  p <- p +
+    ggplot2::facet_wrap(
+      ~dataset,
+      nrow = 1,
+      labeller = ggplot2::as_labeller(dataset_map)
+    ) +
+    ggplot2::scale_y_continuous(
+      breaks = c(0.25, 0.50, 0.75),
+      labels = c("0.25", "0.50", "0.75"),
+      expand = ggplot2::expansion(mult = c(0.02, 0.04))
+    ) +
+    ggplot2::coord_cartesian(
+      ylim = y_limits
+    ) +
+    ggplot2::scale_fill_manual(
+      values = fill_vals,
+      name = "Rescaling\nto goal diam.",
+      drop = FALSE
+    ) +
+    ggplot2::labs(
+      x = NULL,
+      y = "Mean F1 Per Param Combo"
+    ) +
+    ggplot2::theme(
+      legend.position = "right",
+      legend.direction = "vertical",
+      legend.box = "vertical"
+    ) +
+    theme_x30 +
+    cowplot::panel_border(color = "grey60", size = 0.6)
+
+  if (show_best_star) {
+    p <- p +
+      ggplot2::geom_point(
+        data = best_pts,
+        ggplot2::aes(
+          x = method_family,
+          y = mean_f1
+        ),
+        inherit.aes = FALSE,
+        shape = 8,
+        size = 5.3,
+        colour = "white",
+        show.legend = FALSE
+      ) +
+      ggplot2::geom_point(
+        data = best_pts,
+        ggplot2::aes(
+          x = method_family,
+          y = mean_f1,
+          shape = "Best params"
+        ),
+        inherit.aes = FALSE,
+        size = 4.0,
+        colour = "black",
+        show.legend = TRUE
+      ) +
+      ggplot2::scale_shape_manual(
+        values = c("Best params" = 8),
+        name = NULL
+      ) +
+      ggplot2::guides(
+        fill = ggplot2::guide_legend(
+          order = 1,
+          ncol = 1,
+          byrow = TRUE,
+          override.aes = list(
+            shape = 21,
+            colour = "grey20",
+            size = 2.8,
+            alpha = 1
+          )
+        ),
+        shape = ggplot2::guide_legend(
+          order = 2,
+          override.aes = list(
+            shape = 8,
+            size = 4.0,
+            colour = "black",
+            alpha = 1
+          )
+        )
+      )
+  } else {
+    p <- p +
+      ggplot2::guides(
+        fill = ggplot2::guide_legend(
+          order = 1,
+          ncol = 1,
+          byrow = TRUE,
+          override.aes = list(
+            shape = 21,
+            colour = "grey20",
+            size = 2.8,
+            alpha = 1
+          )
+        )
+      )
+  }
+
+  p
+}
+
+generalist_inf_allpoints <- plot_generalist_inf_allpoints_star_best(
   stardist_summary = stardist_summary,
   cellpose_summary = cellpose_sam_summary,
   microsam_summary = ms_summary,
   dataset_map = inf_dataset_map,
-  y_limits = metric_y_limits,
+  dataset_order = inf_dataset_order,
+  y_limits = c(0, 0.80),
   palette_name = scale_palette_name,
-  interhuman_df = interhuman_vals
+  interhuman_df = interhuman_vals,
+  jitter_width = 0.14,
+  show_best_star = FALSE
 )
-
-make_f1_boxplot_multi <- function(
-    model_list,
-    method_label_map,
-    method_color_map,
-    short_dataset_map,
-    source_order = NULL,
-    highlight_median = TRUE,
-    median_color = "black",
-    median_size = 4.8,
-    median_stroke = 1.2,
-    jitter_width = 0.15,
-    print_median_rows = TRUE
-) {
-
-  jit <- ggplot2::position_jitter(
-    width = jitter_width,
-    height = 0,
-    seed = 1
-  )
-
-  # -----------------------------
-  # Interhuman rows
-  # -----------------------------
-  ihm <- full_img_ns_met_df |>
-    dplyr::filter(method == "interhuman") |>
-    dplyr::mutate(
-      plot_method = "interhuman",
-      source = dataset
-    )
-
-  model_df <- purrr::imap_dfr(model_list, function(df, method_nm) {
-    df |>
-      dplyr::group_by(dataset, file) |>
-      dplyr::summarise(
-        tp = sum(tp, na.rm = TRUE),
-        fp = sum(fp, na.rm = TRUE),
-        fn = sum(fn, na.rm = TRUE),
-        .groups = "drop"
-      ) |>
-      dplyr::mutate(
-        method = method_nm,
-        plot_method = method_nm,
-        source = dataset,
-        precision = dplyr::if_else(tp + fp == 0, 0, tp / (tp + fp)),
-        recall = dplyr::if_else(tp + fn == 0, 0, tp / (tp + fn)),
-        f1 = dplyr::if_else(
-          precision + recall == 0,
-          0,
-          2 * precision * recall / (precision + recall)
-        )
-      )
-  })
-
-  select_cols <- intersect(names(ihm), names(model_df))
-
-  combined_df <- dplyr::bind_rows(
-    ihm |> dplyr::select(dplyr::all_of(select_cols)),
-    model_df |> dplyr::select(dplyr::all_of(select_cols))
-  )
-
-  if (!is.null(source_order)) {
-    present_source_order <- intersect(source_order, unique(combined_df$source))
-
-    combined_df <- combined_df |>
-      dplyr::mutate(
-        source = factor(source, levels = present_source_order),
-        dataset = factor(dataset, levels = present_source_order)
-      )
-  }
-
-  method_order <- c("interhuman", names(model_list))
-
-  combined_df <- combined_df |>
-    dplyr::mutate(
-      plot_method = factor(plot_method, levels = method_order),
-      method = factor(method, levels = method_order)
-    )
-
-  x_labels <- stats::setNames(method_order, method_order)
-  x_labels["interhuman"] <- "Interhuman"
-
-  for (nm in names(model_list)) {
-    x_labels[nm] <- dplyr::recode(
-      nm,
-      !!!method_label_map,
-      .default = nm
-    )
-  }
-
-  median_df <- combined_df |>
-    dplyr::filter(plot_method != "interhuman") |>
-    dplyr::group_by(source, plot_method) |>
-    dplyr::mutate(
-      median_f1 = stats::median(f1, na.rm = TRUE),
-      median_dist = abs(f1 - median_f1)
-    ) |>
-    dplyr::slice_min(
-      order_by = median_dist,
-      n = 1,
-      with_ties = FALSE
-    ) |>
-    dplyr::ungroup() |>
-    dplyr::filter(method == "stardist")
-
-  if (print_median_rows) {
-    cols_to_show <- intersect(
-      c("source", "plot_method", "dataset", "file", "f1", "median_f1"),
-      names(median_df)
-    )
-    print(median_df[, cols_to_show, drop = FALSE])
-  }
-
-  ggplot2::ggplot(
-    combined_df,
-    ggplot2::aes(
-      x = plot_method,
-      y = f1,
-      fill = method,
-      color = method
-    )
-  ) +
-    ggplot2::geom_boxplot(
-      width = 0.18,
-      outlier.shape = NA,
-      alpha = 0.25,
-      linewidth = 0.3,
-      colour = "black"
-    ) +
-    ggplot2::geom_point(
-      stroke = 0.3,
-      alpha = 0.6,
-      size = 3,
-      position = jit
-    ) +
-    {
-      if (highlight_median) {
-        ggplot2::geom_point(
-          data = median_df,
-          ggplot2::aes(x = plot_method, y = f1),
-          inherit.aes = FALSE,
-          shape = 21,
-          fill = NA,
-          colour = median_color,
-          stroke = median_stroke,
-          size = median_size,
-          position = jit
-        )
-      }
-    } +
-    ggplot2::scale_x_discrete(
-      labels = x_labels,
-      drop = TRUE
-    ) +
-    ggplot2::scale_y_continuous(
-      limits = c(0, 1),
-      expand = ggplot2::expansion(mult = c(0.02, 0.02))
-    ) +
-    ggplot2::scale_fill_manual(
-      values = method_color_map,
-      drop = TRUE
-    ) +
-    ggplot2::scale_color_manual(
-      values = method_color_map,
-      drop = TRUE
-    ) +
-    ggplot2::facet_wrap(
-      ~source,
-      nrow = 1,
-      labeller = ggplot2::as_labeller(short_dataset_map)
-    ) +
-    ggplot2::labs(
-      x = NULL,
-      y = "Per-img F1 at IoU 0.5",
-      fill = NULL,
-      color = NULL
-    ) +
-    ggplot2::theme(
-      axis.text.x = ggplot2::element_text(
-        angle = -30,
-        hjust = 0,
-        vjust = 1
-      ),
-      strip.text = ggplot2::element_text(),
-      legend.position = "none"
-    )
-}
-
-plot_best_generalist <- make_f1_boxplot_multi(
-  model_list = list(
-    stardist = stardist_inf_best,
-    cellpose_sam = cellpose_inf_best,
-    micro_sam = microsam_inf_best
-  ),
-  method_label_map = method_label_map,
-  method_color_map = method_color_map,
-  short_dataset_map = inf_dataset_map,
-  source_order = inf_dataset_order
-)
-
-stardist_tested_values <- stardist_summary |>
-  dplyr::filter(dataset %in% inf_dataset_order) |>
-  dplyr::group_by(dataset) |>
-  dplyr::summarise(
-    pretrained_model = paste(sort(unique(pretrained_model)), collapse = ", "),
-    rel_scale = paste(sort(unique(rel_scale)), collapse = ", "),
-    normalize_low = paste(sort(unique(normalize_low)), collapse = ", "),
-    normalize_high = paste(sort(unique(normalize_high)), collapse = ", "),
-    nms_thresh = paste(sort(unique(nms_thresh)), collapse = ", "),
-    prob_thresh = paste(sort(unique(prob_thresh)), collapse = ", "),
-    n_param_combos = dplyr::n(),
-    .groups = "drop"
-  )
-
-cellpose_tested_values <- cellpose_sam_summary |>
-  dplyr::filter(dataset %in% inf_dataset_order) |>
-  dplyr::group_by(dataset) |>
-  dplyr::summarise(
-    rel_scale = paste(sort(unique(rel_scale)), collapse = ", "),
-    flow_threshold = paste(sort(unique(flow_threshold)), collapse = ", "),
-    cellprob_threshold = paste(sort(unique(cellprob_threshold)), collapse = ", "),
-    niter = paste(sort(unique(niter)), collapse = ", "),
-    n_param_combos = dplyr::n(),
-    .groups = "drop"
-  )
+generalist_inf_allpoints

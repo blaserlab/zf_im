@@ -14,6 +14,9 @@ suppressPackageStartupMessages(library("RColorBrewer"))
 suppressPackageStartupMessages(library("ggrepel"))
 suppressPackageStartupMessages(library("ggpubr"))
 suppressPackageStartupMessages(library("ggtext"))
+suppressPackageStartupMessages(library("fs"))
+suppressPackageStartupMessages(library("gt"))
+suppressPackageStartupMessages(library("patchwork"))
 
 # load and attach packages ------------------------------------------------
 

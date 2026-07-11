@@ -59,14 +59,16 @@ loss_fxn_dice_comp <- filtered_metrics |>
   ) +
   ggplot2::geom_line() +
   ggplot2::facet_wrap(~ dataset, scales = "free_x", labeller = as_labeller(short_dataset_map)) +
-  labs(x = "Epoch", y = "Test DICE", color = NULL) +
+  labs(x = "Epoch", y = "Test DICE", color = "Loss Fxn") +
   guides(color = guide_legend(override.aes = list(linetype = 0, linewidth = 0))) +
   theme(
+    strip.text = element_text(size = 6),
     legend.position    = "top",
     legend.text        = element_markdown(),
     legend.key         = element_blank(),
     legend.key.width   = unit(0, "cm"),
     legend.spacing.x   = unit(0.05, "cm"),
     legend.margin      = margin(0, 0, 0, 0)
-  )
+  ) +
+  theme_x30
 

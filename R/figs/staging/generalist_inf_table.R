@@ -14,48 +14,77 @@ collapse_unique <- function(x, digits = 2) {
   paste(x, collapse = ", ")
 }
 
-stardist_tested_values <- stardist_summary |>
-  dplyr::filter(dataset %in% names(inf_dataset_map)) |>
-  dplyr::mutate(
-    dataset = factor(dataset, levels = names(inf_dataset_map))
-  ) |>
-  dplyr::group_by(dataset) |>
-  dplyr::summarise(
-    pretrained_model = collapse_unique(pretrained_model),
-    rel_scale = collapse_unique(rel_scale),
-    effective_scale = collapse_unique(effective_scale),
-    normalize_low = collapse_unique(normalize_low),
-    normalize_high = collapse_unique(normalize_high),
-    nms_thresh = collapse_unique(nms_thresh),
-    prob_thresh = collapse_unique(prob_thresh),
-    n_param_combos = dplyr::n(),
-    .groups = "drop"
-  ) |>
-  dplyr::mutate(
-    model = "StarDist",
-    dataset = inf_dataset_map[as.character(dataset)]
-  ) |>
-  dplyr::select(model, dataset, dplyr::everything())
+collapse_unique_with_best <- function(x, best_x, digits = 2) {
+  x <- unique(x[!is.na(x)])
+  best_x <- unique(best_x[!is.na(best_x)])
 
-cellpose_tested_values <- cellpose_sam_summary |>
-  dplyr::filter(dataset %in% names(inf_dataset_map)) |>
-  dplyr::mutate(
-    dataset = factor(dataset, levels = names(inf_dataset_map))
-  ) |>
-  dplyr::group_by(dataset) |>
-  dplyr::summarise(
-    diameter = collapse_unique(diameter),
-    rel_scale = collapse_unique(rel_scale),
-    flow_threshold = collapse_unique(flow_threshold),
-    cellprob_threshold = collapse_unique(cellprob_threshold),
-    niter = collapse_unique(niter),
-    n_param_combos = dplyr::n(),
-    .groups = "drop"
-  ) |>
-  dplyr::mutate(
-    model = "Cellpose-SAM",
-    dataset = inf_dataset_map[as.character(dataset)]
-  ) |>
+  if (is.numeric(x)) {
+    x <- sort(unique(round(x, digits)))
+    best_x <- unique(round(best_x, digits))
+    x_labels <- sprintf(paste0("%.", digits, "f"), x)
+    best_labels <- sprintf(paste0("%.", digits, "f"), best_x)
+  } else {
+    x <- sort(as.character(x))
+    best_x <- as.character(best_x)
+    x_labels <- x
+    best_labels <- best_x
+  }
+
+  x_labels <- dplyr::if_else(
+    x_labels %in% best_labels,
+    paste0("**", x_labels, "**"),
+    x_labels
+  )
+
+  paste(x_labels, collapse = ", ")
+}
+
+summarise_tested_values <- function(summary_df, best_run, param_cols, dataset_map) {
+  summary_df |>
+    dplyr::filter(dataset %in% names(dataset_map)) |>
+    dplyr::mutate(
+      dataset = factor(dataset, levels = names(dataset_map))
+    ) |>
+    dplyr::group_by(dataset) |>
+    dplyr::group_modify(function(.x, .y) {
+      dataset_best_run <- best_run |>
+        dplyr::filter(dataset == .y$dataset)
+
+      param_values <- purrr::map_dfc(param_cols, function(param_col) {
+        tibble::tibble(
+          !!param_col := collapse_unique_with_best(
+            .x[[param_col]],
+            dataset_best_run[[param_col]]
+          )
+        )
+      })
+
+      dplyr::bind_cols(
+        param_values,
+        tibble::tibble(n_param_combos = nrow(.x))
+      )
+    }) |>
+    dplyr::ungroup() |>
+    dplyr::mutate(
+      dataset = dataset_map[as.character(dataset)]
+    )
+}
+
+stardist_tested_values <- summarise_tested_values(
+  summary_df = stardist_summary,
+  best_run = stardist_inf_best ,
+  param_cols = c(
+    "pretrained_model",
+    "rel_scale",
+    "effective_scale",
+    "normalize_low",
+    "normalize_high",
+    "nms_thresh",
+    "prob_thresh"
+  ),
+  dataset_map = inf_dataset_map
+) |>
+  dplyr::mutate(model = "StarDist") |>
   dplyr::select(model, dataset, dplyr::everything())
 
 stardist_tested_values_clean <- stardist_tested_values |>
@@ -72,6 +101,21 @@ stardist_tested_values_clean <- stardist_tested_values |>
     `Tested parameter combinations` = n_param_combos
   )
 
+cellpose_tested_values <- summarise_tested_values(
+  summary_df = cellpose_sam_summary,
+  best_run = cellpose_sam_res$best_run,
+  param_cols = c(
+    "diameter",
+    "rel_scale",
+    "flow_threshold",
+    "cellprob_threshold",
+    "niter"
+  ),
+  dataset_map = inf_dataset_map
+) |>
+  dplyr::mutate(model = "Cellpose-SAM") |>
+  dplyr::select(model, dataset, dplyr::everything())
+
 cellpose_tested_values_clean <- cellpose_tested_values |>
   dplyr::rename(
     Model = model,
@@ -84,29 +128,23 @@ cellpose_tested_values_clean <- cellpose_tested_values |>
     `Tested parameter combinations` = n_param_combos
   )
 
-microsam_tested_values <- ms_summary |>
-  dplyr::filter(dataset %in% names(inf_dataset_map)) |>
-  dplyr::mutate(
-    dataset = factor(dataset, levels = names(inf_dataset_map))
-  ) |>
-  dplyr::group_by(dataset) |>
-  dplyr::summarise(
-    rel_scale = collapse_unique(rel_scale),
-    tile_shape = collapse_unique(tile_shape),
-    halo = collapse_unique(halo),
-    mode = collapse_unique(mode),
-    center_distance_threshold = collapse_unique(center_distance_threshold),
-    boundary_distance_threshold = collapse_unique(boundary_distance_threshold),
-    foreground_threshold = collapse_unique(foreground_threshold),
-    distance_smoothing = collapse_unique(distance_smoothing),
-    foreground_smoothing = collapse_unique(foreground_smoothing),
-    n_param_combos = dplyr::n(),
-    .groups = "drop"
-  ) |>
-  dplyr::mutate(
-    model = "Micro-SAM",
-    dataset = inf_dataset_map[as.character(dataset)]
-  ) |>
+microsam_tested_values <- summarise_tested_values(
+  summary_df = ms_summary,
+  best_run = ms_sam_res$best_run,
+  param_cols = c(
+    "rel_scale",
+    "tile_shape",
+    "halo",
+    "mode",
+    "center_distance_threshold",
+    "boundary_distance_threshold",
+    "foreground_threshold",
+    "distance_smoothing",
+    "foreground_smoothing"
+  ),
+  dataset_map = inf_dataset_map
+) |>
+  dplyr::mutate(model = "microSAM") |>
   dplyr::select(model, dataset, dplyr::everything())
 
 microsam_tested_values_clean <- microsam_tested_values |>
@@ -127,9 +165,7 @@ microsam_tested_values_clean <- microsam_tested_values |>
 
 microsam_param_gt <- microsam_tested_values_clean |>
   gt() |>
-  tab_header(
-    title = "Micro-SAM inference tested parameter values"
-  ) |>
+  fmt_markdown(columns = -c(Model, Dataset, `Tested parameter combinations`)) |>
   cols_align(
     align = "left",
     columns = everything()
@@ -143,9 +179,7 @@ microsam_param_gt <- microsam_tested_values_clean |>
 
 stardist_param_gt <- stardist_tested_values_clean |>
   gt() |>
-  tab_header(
-    title = "StarDist inference tested parameter values"
-  ) |>
+  fmt_markdown(columns = -c(Model, Dataset, `Tested parameter combinations`)) |>
   cols_align(
     align = "left",
     columns = everything()
@@ -159,9 +193,7 @@ stardist_param_gt <- stardist_tested_values_clean |>
 
 cellpose_param_gt <- cellpose_tested_values_clean |>
   gt() |>
-  tab_header(
-    title = "Cellpose-SAM inference tested parameter values"
-  ) |>
+  fmt_markdown(columns = -c(Model, Dataset, `Tested parameter combinations`)) |>
   cols_align(
     align = "left",
     columns = everything()

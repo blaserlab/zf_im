@@ -1,4 +1,3 @@
-library(patchwork)
 # output directories
 figs_out <- "~/network/X/Labs/Blaser/staff/xavier/manuscripts/zf_im/figs/r_pdf"
 tables_out <- "~/network/X/Labs/Blaser/staff/xavier/manuscripts/zf_im/figs/r_table"
@@ -9,7 +8,7 @@ device <- "pdf"
 main_fontsize <- 9
 axis_title_fontsize <- 9
 axis_text_fontsize <- 8
-strip_text_fontsize <- 8
+strip_text_fontsize <- 8.5
 legend_title_fontsize <- 9
 legend_text_fontsize <- 8
 title_fontsize <- 10
@@ -58,7 +57,7 @@ margin_spacer_right <- function(x) {
 
 ## for fig 1
 gen_ds_patch_theme <- theme(
-    axis.text.x = element_text(size = 6.5, angle = -45, hjust = 0, vjust = 1),
+    axis.text.x = element_text(size = 5.5, angle = -45, hjust = 0, vjust = 1),
     legend.position = "none",
     )
 
@@ -81,7 +80,8 @@ conflict_prefer("filter", "dplyr")
 conflict_prefer("count", "dplyr")
 conflict_prefer("setdiff", "base")
 conflict_prefer("intersect", "base")
-conflicts_prefer(base::intersect)
+conflict_prefer("first", "dplyr")
+conflict_prefer("slice", "dplyr")
 
 # analysis configurations -------------------------------------------------
 # use this section to set graphical themes, color palettes, etc.
@@ -103,7 +103,7 @@ method_color_map <- c(
   "cellpose_sam" = "#0072B2",
   "own_method" = "#CC79A7",
   "uw" = "#984EA3",
-  "interhuman" = "grey50"
+  "interhuman" = "grey55"
 )
 
 method_label_map <- c(
@@ -169,11 +169,14 @@ metric_hash <- c(
   'recall_per_img'="Mean Recall per Image"
 )
 
-variants = c("full_img", "cht", "patchwise")
+variants = c("no_scale", "full_img", "cht", "patchwise")
+
 variant_label_map = c(
-  full_img = "Full image",
-  cht = "CHT",
-  patchwise = "CHT + patch",
+  interhuman = "Interhuman",
+  no_scale = "No Rescale: Full-img",
+  full_img = "Rescaled: Full-img",
+  cht = "CHT crop",
+  patchwise = "CHT + Patch",
   own_method = "U-Net Based"
 )
 variant_shape_map <- c(
@@ -182,12 +185,13 @@ variant_shape_map <- c(
   cht = 17         # filled triangle
 )
 
-variant_color_map = c(
-  full_img = "darkgoldenrod",
-  cht = "darkred",
-  patchwise = "darkblue",
-  interhuman = "grey50",
-  own_method = "#CC79A7"
+variant_color_map <- c(
+  interhuman = "grey55",
+  no_scale   = "#1B9E77", # Dark2 green
+  full_img   = "#D95F02", # Dark2 orange
+  cht        = "#7570B3", # Dark2 purple
+  patchwise  = "#E7298A", # Dark2 pink/magenta
+  own_method = "#CC79A7"  # keep U-Net color
 )
 
 method_order <- c(

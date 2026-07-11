@@ -44,7 +44,7 @@ own_db_hw_scatter <- filter_image_df |>
   ) +
   theme(
     axis.text.x = element_text(size = 7, angle = -30, hjust = 0),
-    axis.text. = element_text(size = 7),
+    axis.text.y = element_text(size = 7),
     axis.title.x = element_text(margin = margin(t = 0)),
     panel.grid.major = element_line(linewidth = 0.3, colour = "darkgrey"),
     panel.grid.minor = element_line(linewidth = 0.2, colour = "lightgrey"),
@@ -70,7 +70,7 @@ own_db_hw_scatter <- filter_image_df |>
     inherit.aes = FALSE,
     size = 3,
     alpha = 0.0,
-    label.size = 0.1,
+    linewidth = 0.1,
     label.padding = unit(0.15, "lines")
   ) +
   geom_segment(
@@ -88,6 +88,6 @@ own_db_hw_scatter <- filter_image_df |>
     x = 500, y = (CHOSEN_CUTOFF + 300),
     label = paste(CHOSEN_CUTOFF, "px cutoff"),
     vjust = 1.3, hjust = 0.5,
-    size = 3.5
+    size = 3.0
   )
 

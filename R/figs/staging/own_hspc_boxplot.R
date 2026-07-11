@@ -1,4 +1,3 @@
-library(ggtext)
 source_order <- c("keyence", "chem_screen")
 
 prepare_interhuman_pipeline_data <- function(
@@ -11,7 +10,7 @@ prepare_interhuman_pipeline_data <- function(
     dplyr::filter(method == "interhuman") |>
     dplyr::mutate(
       source = dataset,
-      train_type = "interhuman",
+      train_type = "Human agreement",
       fill_group = "interhuman",
       average_annotator_count = (count_first_annotator + count_second_annotator) / 2
     )
@@ -28,8 +27,8 @@ prepare_interhuman_pipeline_data <- function(
         TRUE ~ NA_character_
       ),
       train_type = dplyr::case_when(
-        dataset == "combined" ~ "combined",
-        dataset %in% c("keyence", "chem_screen") ~ "model_spec",
+        dataset == "combined" ~ "Combined",
+        dataset %in% c("keyence", "chem_screen") ~ "Dataset-specific",
         TRUE ~ NA_character_
       ),
       fill_group = dplyr::case_when(
@@ -50,24 +49,24 @@ prepare_interhuman_pipeline_data <- function(
 
 make_f1_boxplot <- function(
     both,
-    method_label_map,
     method_color_map,
     short_dataset_map,
     source_order
 ) {
-  train_type_order <- c("interhuman", "model_spec", "combined")
-  shape_map <- c(interhuman = 21, model_spec = 21, combined = 22)
+  train_type_order <- c(
+    "Human agreement",
+    "Combined",
+    "Dataset-specific"
+  )
+
+  shape_map <- c(
+    "Human agreement" = 21,
+    "Combined" = 22,
+    "Dataset-specific" = 21
+  )
 
   present_train_type_order <- intersect(train_type_order, unique(both$train_type))
   present_source_order <- intersect(source_order, unique(both$source))
-
-  x_label_fallback <- c(
-    interhuman = "Interhuman",
-    model_spec = "Model-specific",
-    combined = "Combined"
-  )
-  x_labels <- x_label_fallback
-  x_labels[names(method_label_map)] <- method_label_map
 
   plot_df <- both |>
     dplyr::filter(
@@ -82,20 +81,15 @@ make_f1_boxplot <- function(
       source = factor(source, levels = present_source_order)
     )
 
-  ggplot2::ggplot(plot_df, ggplot2::aes(
-    x = train_type,
-    y = f1,
-    fill = fill_group,
-    shape = train_type
-  )) +
-    ggplot2::scale_shape_manual(values = shape_map) +
-    ggplot2::geom_boxplot(
-      width = 0.15,
-      outlier.shape = NA,
-      alpha = 0.35,
-      linewidth = 0.3,
-      colour = "black"
-    ) +
+  ggplot2::ggplot(
+    plot_df,
+    ggplot2::aes(
+      x = train_type,
+      y = f1,
+      fill = fill_group,
+      shape = train_type
+    )
+  ) +
     ggplot2::geom_point(
       colour = "black",
       stroke = 0.3,
@@ -103,31 +97,52 @@ make_f1_boxplot <- function(
       size = 3,
       position = ggplot2::position_jitter(width = 0.15, height = 0)
     ) +
-    ggplot2::scale_x_discrete(labels = x_labels, drop = TRUE) +
+    ggplot2::geom_boxplot(
+      width = 0.30,
+      outlier.shape = NA,
+      alpha = 0.35,
+      linewidth = 0.3,
+      colour = "black"
+    ) +
+    ggplot2::scale_shape_manual(
+      values = shape_map,
+      drop = TRUE
+    ) +
     ggplot2::scale_y_continuous(
       limits = c(0, 1),
       expand = ggplot2::expansion(mult = c(0.02, 0.02))
     ) +
-    ggplot2::scale_fill_manual(values = method_color_map, drop = TRUE) +
-    facet_wrap(~source, ncol=1, labeller = ggplot2::as_labeller(short_dataset_map))  +
-    ggplot2::labs(x = NULL, y = "Per-Img F1 IoU 0.5", fill = NULL) +
+    ggplot2::scale_fill_manual(
+      values = method_color_map,
+      drop = TRUE
+    ) +
+    ggplot2::facet_wrap(
+      ~source,
+      ncol = 1,
+      labeller = ggplot2::as_labeller(short_dataset_map)
+    ) +
+    ggplot2::labs(
+      x = NULL,
+      y = "Per-image F1 @ IoU 0.5",
+      fill = NULL,
+      shape = NULL
+    ) +
+    theme_x30 +
     ggplot2::theme(
-      axis.text.x = ggplot2::element_text(angle = -30, hjust = 0, vjust = 1),
-      strip.text.y.left = ggplot2::element_text(angle = 90),
       legend.position = "none"
-      )
+    )
 }
 
-pple_data <- prepare_interhuman_pipeline_data(full_img_ns_met_df,
-                                     full_pipeline_validation_inst_metrics,
-                                     k_val_roots,
-                                     cs_val_roots
-                                     )
-own_hspc_boxplot <- make_f1_boxplot(pple_data,
-                                    method_label_map,
-                                    method_color_map,
-                                    short_dataset_map,
-                                    source_order
-                                    )
+pple_data <- prepare_interhuman_pipeline_data(
+  full_img_ns_met_df = full_img_ns_met_df,
+  full_pipeline_validation_inst_metrics = full_pipeline_validation_inst_metrics,
+  k_val_roots = k_val_roots,
+  cs_val_roots = cs_val_roots
+)
 
-
+own_hspc_boxplot <- make_f1_boxplot(
+  both = pple_data,
+  method_color_map = method_color_map,
+  short_dataset_map = short_dataset_map,
+  source_order = source_order
+)
