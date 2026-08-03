@@ -187,3 +187,25 @@ gt::gtsave(
   filename = file.path(tables_out, "runtime_component_summary_gt.png"),
   vwidth = 1185
 )
+
+gt::gtsave(
+  runtime_component_summary_gt,
+  file.path(tables_out, "single_image_component_latency_gt.docx")
+)
+
+gt::gtsave(
+  data = runtime_component_summary_gt,
+  filename = file.path(tables_out, "single_image_component_latency_gt.png"),
+  vwidth = 1185
+)
+
+gt::gtsave(
+  runtime_component_summary_gt,
+  file.path(tables_out, "throughput_component_gt.docx")
+)
+
+gt::gtsave(
+  data = runtime_component_summary_gt,
+  filename = file.path(tables_out, "throughput_component_gt.png"),
+  vwidth = 1185
+)

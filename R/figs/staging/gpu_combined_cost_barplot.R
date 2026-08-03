@@ -1,4 +1,10 @@
-source(file.path(getwd(), "R/figs/staging/latency_sgl_img_f1_scatter.R"))
+source(file.path(getwd(), "R/figs/staging/gpu_cost_f1_scatter.R"))
+
+hspc_cost_summary <- dplyr::bind_rows(
+  own_met_summary,
+  met_summary_gen_swp
+)
+
 
 generalist_f1_df <- variant_metrics_tbl_scale |>
   dplyr::filter(

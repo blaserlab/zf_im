@@ -318,10 +318,6 @@ build_latency_f1_workflow_data <- function(
     ) |>
     dplyr::arrange(dataset_name, strategy, input_type)
 
-  # ------------------------------------------------------------
-  # 8. Component-long dataframe for alpha-stacked bar plot
-  # ------------------------------------------------------------
-
   workflow_component_df <- workflow_summary_df |>
     dplyr::select(
       dataset_name,
@@ -387,7 +383,7 @@ own_method_latency_sgl_img <- own_method_latency_df |>
   ) |>
   dplyr::filter(
     (input_scope == "cht"  & batch_size == 1) |
-      (input_scope == "hspc" & batch_size == 165) |
+      (input_scope == "hspc" & batch_size == 16) |
       input_scope == "prep"
   )
 

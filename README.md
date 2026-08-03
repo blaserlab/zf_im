@@ -2,7 +2,7 @@
 
 R package for generating figures and summary tables for the Zebrafish CHT Cell Counter project.
 
-This repo is **figure-focused** (plotting + reporting). Model training/inference is in cellpose_r_modeling.
+This repo is **figure-focused** (plotting + reporting). Model training/inference is in zf_cht_cell_counter_project.
 
 ## Data dependency
 
