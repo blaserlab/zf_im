@@ -1,5 +1,3 @@
-source(file.path(getwd(), "R/figs/staging/f1_across_variants_upd.R"))
-
 normalize_strategy_name <- function(x) {
   x_chr <- as.character(x)
   x_norm <- tolower(trimws(x_chr))
@@ -442,9 +440,9 @@ make_latency_f1_scatter <- function(
   )
 
   input_shape_map <- c(
-    full_img = 16,
-    cht_crop = 17,
-    patchwise = 15
+    full_img = 21,
+    cht_crop = 24,
+    patchwise = 22
   )
 
   latency_method_label_map <- c(
@@ -537,14 +535,31 @@ make_latency_f1_scatter <- function(
     ggplot2::aes(
       x = workflow_latency_s,
       y = mean_f1,
-      color = strategy,
+      fill = strategy,
       shape = input_type
     )
   ) +
     ggplot2::geom_point(
+      ggplot2::aes(alpha = source_type),
+      color = "black",
       size = point_size,
+      stroke = 0.45
+    ) +
+    ggplot2::geom_point(
+      data = plot_df |> dplyr::filter(source_type == "throughput"),
+      color = "red",
+      size = point_size,
+      stroke = 0.9,
       alpha = 0.95,
-      stroke = 0.7
+      show.legend = FALSE,
+      guide = "none"
+    ) +
+    ggplot2::scale_alpha_manual(
+      values = c(
+        main = 0.80,
+        throughput = 0.95
+      ),
+      guide = "none"
     )
 
   if (label_points) {
@@ -570,7 +585,7 @@ make_latency_f1_scatter <- function(
       labels = scales::label_number(accuracy = 0.01),
       expand = ggplot2::expansion(mult = c(0.02, 0.06))
     ) +
-    ggplot2::scale_color_manual(
+    ggplot2::scale_fill_manual(
       values = method_color_map_plot,
       breaks = method_order_plot,
       labels = unname(method_label_vec[method_order_plot]),
@@ -581,24 +596,35 @@ make_latency_f1_scatter <- function(
       values = input_shape_map,
       breaks = input_order,
       labels = unname(input_label_map[input_order]),
-      name = "Input representation",
+      name = "Preproc",
       drop = FALSE
     ) +
     ggplot2::labs(
-      x = "End-to-end latency per full-image (s)",
+      x = "Latency per full-image (s)",
       y = "F1@0.5 IoU"
     ) +
     ggplot2::guides(
-      color = ggplot2::guide_legend(
+      fill = ggplot2::guide_legend(
         nrow = 1,
         byrow = TRUE,
-        override.aes = list(size = point_size)
+        override.aes = list(
+          shape = 21,
+          color = "black",
+          alpha = 1,
+          size = point_size
+        )
       ),
       shape = ggplot2::guide_legend(
         nrow = 1,
         byrow = TRUE,
-        override.aes = list(size = point_size, color = "grey25")
-      )
+        override.aes = list(
+          fill = "grey80",
+          color = "black",
+          alpha = 1,
+          size = point_size
+        )
+      ),
+      alpha = "none"
     ) +
     ggplot2::coord_cartesian(clip = "off") +
     ggplot2::theme(
@@ -619,23 +645,51 @@ make_latency_f1_scatter <- function(
     cowplot::panel_border(color = "grey60", size = 0.8)
 }
 
-latency_f1_obj <- build_latency_f1_workflow_data(
-  own_method_latency_df = own_method_latency_df,
-  gen_sgl_img_latency_df = gen_sgl_img_latency_df,
+inference_latency_img_f1_obj <- build_latency_f1_workflow_data(
+  own_method_latency_df = own_method_latency_sgl_img,
+  gen_sgl_img_latency_df = best_gen_sgl_img_latency_df,
   plot_metrics_tbl = plot_metrics_tbl,
   method_order = method_order,
   dataset_order = c("keyence", "chem_screen", "combined"),
   method_label_map = method_label_map,
   latency_col = "ms_per_full_img_equiv",
-  summary_fun = median
+  summary_fun = min
 )
 
-latency_f1_scatter_plot <- make_latency_f1_scatter(
-  latency_f1_df = latency_f1_df,
+inference_latency_img_f1_obj_sum <- inference_latency_img_f1_obj$workflow_summary_df |>
+  mutate(source_type = "main")
+
+inference_latency_f1_scatter_plot <- make_latency_f1_scatter(
+  latency_f1_df = inference_latency_img_f1_obj_sum,
   method_color_map = method_color_map,
   short_dataset_map = short_dataset_map,
   x_scale = "log10",
-  label_points = TRUE
+  label_points = FALSE
 )
 
-latency_f1_scatter_plot
+inference_throughput_sing_img_f1_obj <- build_latency_f1_workflow_data(
+  own_method_latency_df = best_own_method_throughput,
+  gen_sgl_img_latency_df = best_gen_throughput_df,
+  plot_metrics_tbl = plot_metrics_tbl,
+  method_order = method_order,
+  dataset_order = c("keyence", "chem_screen", "combined"),
+  method_label_map = method_label_map,
+  latency_col = "ms_per_full_img_equiv",
+  summary_fun = min
+)
+
+latency_f1_both_df <- dplyr::bind_rows(
+  inference_latency_img_f1_obj$workflow_summary_df |>
+    dplyr::mutate(source_type = "main"),
+  inference_throughput_sing_img_f1_obj$workflow_summary_df |>
+    dplyr::mutate(source_type = "throughput")
+)
+
+inference_throughput_f1_scatter_plot <- make_latency_f1_scatter(
+  latency_f1_df = latency_f1_both_df,
+  method_color_map = method_color_map,
+  short_dataset_map = short_dataset_map,
+  x_scale = "log10",
+  label_points = FALSE
+)
+

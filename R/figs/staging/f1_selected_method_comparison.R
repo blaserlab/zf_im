@@ -1,5 +1,3 @@
-source(file.path(getwd(), "R/figs/staging/f1_across_variants.R"))
-
 selected_method_name_map <- c(
   cellpose_sam = "CP",
   stardist = "SD",

@@ -1,5 +1,3 @@
-source(file.path(getwd(), "R/figs/staging/gpu_cost_f1_scatter.R"))
-
 hspc_cost_summary <- dplyr::bind_rows(
   own_met_summary,
   met_summary_gen_swp
@@ -430,8 +428,6 @@ make_generalist_relative_cost_f1_bar_vertical <- function(
 
   } else if (y_scale == "log10_value") {
 
-    # Option 2: plot actual log10(relative cost).
-    # Baseline is 0 because log10(1) = 0.
     plot_df <- plot_df |>
       dplyr::mutate(
         log10_relative_cost = log10(relative_cost),
@@ -459,21 +455,21 @@ make_generalist_relative_cost_f1_bar_vertical <- function(
         )
       )
 
+    y_breaks <- seq(
+      floor(min(plot_df$plot_y, na.rm = TRUE) * 2) / 2,
+      ceiling(max(plot_df$plot_y, na.rm = TRUE) * 2) / 2,
+      by = 0.5
+    )
+
     y_scale_layer <- ggplot2::scale_y_continuous(
-      breaks = log10(rel_breaks_pos),
-      labels = function(x) {
-        scales::number(x, accuracy = 0.1, trim = TRUE)
-      },
+      breaks = y_breaks,
+      labels = scales::label_number(accuracy = 0.1),
       expand = ggplot2::expansion(mult = c(0.08, 0.25))
     )
 
     baseline_y <- 0
 
     y_axis_lab <- expression(log[10]~"(training cost relative to U-Net pipeline)")
-
-    baseline_y <- 0
-
-    y_axis_lab <- "log10 training cost\nrelative to U-Net pipeline"
 
   } else {
 

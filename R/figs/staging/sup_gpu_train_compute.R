@@ -1,5 +1,4 @@
 # ---------------- helpers ----------------
-
 add_missing_cols <- function(df, cols) {
   missing <- setdiff(cols, names(df))
   for (m in missing) df[[m]] <- NA
@@ -140,7 +139,6 @@ pretty_cht_input_scope <- function(variant_key) {
 }
 
 # ---------------- numeric summary ----------------
-
 build_training_compute_summary <- function(
     gen_comp_pw_full_img_rt_df,
     own_hspc_runtime_all,
@@ -385,7 +383,6 @@ build_training_compute_summary <- function(
     stop("Some rows could not be assigned method/dataset/input labels.")
   }
 
-  # Then collapse accidental duplicates to one component row.
   # For duplicate rows, keep the lowest integrated GPU-GB-hour run.
   component_tbl <- run_level_tbl |>
     group_by(
@@ -584,7 +581,6 @@ build_training_compute_gt <- function(summary_tbl) {
 }
 
 # ---------------- run ----------------
-
 runtime_component_summary_numeric <- build_training_compute_summary(
   gen_comp_pw_full_img_rt_df = gen_comp_pw_full_img_rt_df,
   own_hspc_runtime_all = own_hspc_runtime_all,
@@ -601,9 +597,3 @@ runtime_component_summary_gt <- build_training_compute_gt(
 )
 
 runtime_component_summary_gt
-
-save(
-  runtime_component_summary_numeric,
-  runtime_component_summary_gt,
-  file = "~/xavier_workspace/zfcht.cellcounter.datapkg/data/runtime_component_summary_table.rda"
-)

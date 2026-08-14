@@ -2,21 +2,51 @@
 #
 # This script expects an existing tibble named
 # `gen_comp_pw_full_img_training_spec` with authoritative `method`, `dataset`,
-# `variant`, and `run_config_json` columns. It reads only the JSON paths listed
-# in `run_config_json`; it does not infer identifiers from file paths.
+# `variant`, and `run_config_json` columns.
 
 library(tidyverse)
 library(jsonlite)
 library(fs)
 
 read_json_safe <- function(path) {
-  if (length(path) == 0 || is.na(path) || !fs::file_exists(path)) {
+  if (
+    length(path) != 1L ||
+    is.na(path) ||
+    !nzchar(path)
+  ) {
     return(NULL)
   }
 
-  jsonlite::fromJSON(path, simplifyVector = FALSE)
-}
+  path <- path.expand(path)
 
+  if (!fs::file_exists(path)) {
+    return(NULL)
+  }
+
+  if (file.access(path, mode = 4) != 0) {
+    stop(
+      "JSON file exists but is not readable:\n",
+      path,
+      call. = FALSE
+    )
+  }
+
+  tryCatch(
+    jsonlite::fromJSON(
+      path,
+      simplifyVector = FALSE
+    ),
+    error = function(e) {
+      stop(
+        "Unable to read JSON file:\n",
+        path,
+        "\nUnderlying error: ",
+        conditionMessage(e),
+        call. = FALSE
+      )
+    }
+  )
+}
 scalar <- function(x) {
   if (is.null(x) || length(x) == 0) {
     return(NA_character_)

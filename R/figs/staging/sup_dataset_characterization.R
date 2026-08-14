@@ -1,0 +1,59 @@
+make_dataset_split_gt_table_from_data <- function(
+    table_data,
+    metric_labels,
+    show_metadata_columns = TRUE
+) {
+  column_labels <- c(
+    list(
+      microscope = "Microscope",
+      magnification = "Magnification"
+    ),
+    metric_labels
+  )
+
+  hidden_columns <- c("dataset_name", "split_dir")
+
+  if (!show_metadata_columns) {
+    hidden_columns <- c(hidden_columns, "microscope", "magnification")
+  }
+
+  gt_table <- gt::gt(
+    table_data,
+    rowname_col = "split",
+    groupname_col = "dataset_label"
+  ) |>
+    gt::cols_hide(columns = hidden_columns) |>
+    gt::cols_label(.list = column_labels) |>
+    gt::tab_stubhead(label = "Dataset") |>
+    gt::sub_missing(
+      columns = c("microscope", "magnification"),
+      missing_text = ""
+    ) |>
+    gt::tab_options(
+      row_group.as_column = TRUE,
+      table.font.size = gt::px(8),
+      column_labels.font.size = gt::px(8),
+      row_group.font.size = gt::px(8),
+      data_row.padding = gt::px(1)
+    ) |>
+    gt::text_transform(
+      locations = gt::cells_row_groups(),
+      fn = function(x) lapply(x, gt::html)
+    )
+
+  gt_table
+}
+
+gt_sup_ds_character_table <- make_dataset_split_gt_table_from_data(
+  table_data = dataset_characterization_df$combined$table_data,
+  metric_labels = dataset_characterization_df$metric_labels,
+  show_metadata_columns =
+    dataset_characterization_df$combined$show_metadata_columns
+)
+
+uw_sup_ds_character_table <- make_dataset_split_gt_table_from_data(
+  table_data = dataset_characterization_df$uw$table_data,
+  metric_labels = dataset_characterization_df$metric_labels,
+  show_metadata_columns =
+    dataset_characterization_df$uw$show_metadata_columns
+)

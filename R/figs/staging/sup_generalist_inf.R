@@ -1,6 +1,3 @@
-source(file.path(getwd(), "R/figs/staging/generalist_inference.R"))
-library(gt)
-
 collapse_unique <- function(x, digits = 2) {
   x <- unique(x[!is.na(x)])
 
@@ -166,10 +163,6 @@ microsam_tested_values_clean <- microsam_tested_values |>
 microsam_param_gt <- microsam_tested_values_clean |>
   gt() |>
   fmt_markdown(columns = -c(Model, Dataset, `Tested parameter combinations`)) |>
-  cols_align(
-    align = "left",
-    columns = everything()
-  ) |>
   tab_options(
     table.font.size = px(11),
     data_row.padding = px(4),
@@ -180,10 +173,6 @@ microsam_param_gt <- microsam_tested_values_clean |>
 stardist_param_gt <- stardist_tested_values_clean |>
   gt() |>
   fmt_markdown(columns = -c(Model, Dataset, `Tested parameter combinations`)) |>
-  cols_align(
-    align = "left",
-    columns = everything()
-  ) |>
   tab_options(
     table.font.size = px(11),
     data_row.padding = px(4),
@@ -194,10 +183,6 @@ stardist_param_gt <- stardist_tested_values_clean |>
 cellpose_param_gt <- cellpose_tested_values_clean |>
   gt() |>
   fmt_markdown(columns = -c(Model, Dataset, `Tested parameter combinations`)) |>
-  cols_align(
-    align = "left",
-    columns = everything()
-  ) |>
   tab_options(
     table.font.size = px(11),
     data_row.padding = px(4),

@@ -1,5 +1,4 @@
 ##used ggplot instead
-library(ComplexHeatmap)
 
 embed_map <- embed_raw |>
   separate(
@@ -62,35 +61,8 @@ membership_vec <- factor(membership_vec, levels = membership_levels_wanted)
 ord <- order(membership_vec, rownames(dataset_mat))
 
 dataset_mat <- dataset_mat[ord, ord, drop = FALSE]
-membership_vec_ord <- membership_vec[ord]
-
-ha_left <- rowAnnotation(
-  `Model\ntrained on` = membership_vec_ord,
-  col = list(`Model\ntrained on` = gen_ds_pal),
-  show_annotation_name = TRUE,
-  annotation_name_gp = grid::gpar(fontsize = 8, fontface="bold"),
-  show_legend=FALSE
-)
-
-ha_top <- HeatmapAnnotation(
-  `Model trained on` = membership_vec_ord,
-  col = list(`Model trained on` = gen_ds_pal),
-  show_annotation_name = FALSE,
-  show_legend=FALSE
-  )
-
-col_fun <- circlize::colorRamp2(
-  c(
-    min(dataset_mat, na.rm = TRUE),
-    max(dataset_mat, na.rm = TRUE)
-  ),
-  c("#fef2f2", "#451a03")
-)
-
 hc <- hclust(as.dist(1 - dataset_mat), method = "average")
 
-## Shared data and plotting helpers for the integrated ggplot version. The
-## ComplexHeatmap objects below are still available as standalone heatmaps, but
 ## the combined figure uses ggplots so the flipped boxplots and heatmap all share
 ## the same discrete dataset y scale. Rows and columns both follow the clustering
 ## dendrogram order while the left row dendrogram remains hidden.
@@ -462,12 +434,4 @@ gen_ds_vertical_legend <- cowplot::plot_grid(
   align = "v",
   axis = "lr",
   rel_heights = c(1, 2)
-)
-ggplot2::ggsave(
-  filename = "~/network/X/Labs/Blaser/staff/xavier/manuscripts/zf_im/figs/r_pdf/bioinfo/gen_ds_vertical_legend.pdf",
-  plot = gen_ds_vertical_legend,
-  width = 1.3,
-  height = 2.6,
-  units = "in",
-  device = cairo_pdf
 )

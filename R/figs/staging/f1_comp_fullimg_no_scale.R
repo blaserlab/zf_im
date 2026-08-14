@@ -1,4 +1,4 @@
-library(patchwork)
+source(here::here("R", "figs", "helper_fxns", "source_per_img_metric_plotter.R"))
 
 f1_comp_fullimg_no_scale <- plot_metrics_from_df (
   metrics_df = full_img_ns_met_df,

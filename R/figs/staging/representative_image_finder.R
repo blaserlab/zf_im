@@ -1,9 +1,3 @@
-source(file.path(getwd(), "R/figs/staging/f1_across_variants.R"))
-
-library(dplyr)
-library(tidyr)
-library(purrr)
-
 plot_metrics_tbl2 <- bind_rows(
   plot_metrics_tbl,
   plot_metrics_tbl |>

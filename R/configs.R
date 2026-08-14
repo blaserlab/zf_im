@@ -1,8 +1,8 @@
-# output directories
-figs_out <- "~/network/X/Labs/Blaser/staff/xavier/manuscripts/zf_im/figs/r_pdf"
-tables_out <- "~/network/X/Labs/Blaser/staff/xavier/manuscripts/zf_im/figs/r_table"
 # set the figure device
 device <- "pdf"
+default_gt_formats <- c("docx", "png")
+## default palette
+palette_name = "Dark2"
 
 # graphical parameters ####
 main_fontsize <- 9
@@ -82,6 +82,7 @@ conflict_prefer("setdiff", "base")
 conflict_prefer("intersect", "base")
 conflict_prefer("first", "dplyr")
 conflict_prefer("slice", "dplyr")
+conflict_prefer("path", "fs")
 
 # analysis configurations -------------------------------------------------
 # use this section to set graphical themes, color palettes, etc.
@@ -112,11 +113,11 @@ method_label_map <- c(
   "stardist_50" = "StarDist (50%)",
   "stardist_75" = "StarDist (75%)",
   "stardist_100" = "StarDist (100%)",
-  "micro_sam"   = "Micro-SAM",
+  "micro_sam"   = "microSAM",
   "combined"  = "In-Lab",
   "chem_screen" = "In-Lab",
   "keyence"     = "In-Lab",
-  "cellpose_sam"= "Cellpose SAM",
+  "cellpose_sam"= "Cellpose-SAM",
   "interhuman" = "Human\nagreement",
   "uw"      = "Cross Genotype (Alt Micrscope, Reporter)",
   "own_method" = "U-Net Based",
@@ -126,11 +127,11 @@ method_label_map <- c(
 
 long_method_label_map <- c(
   "stardist"    = "StarDist",
-  "micro_sam"   = "Micro-SAM",
+  "micro_sam"   = "microSAM",
   "combined"  = "Custom (Combined)",
   "keyence"     = "In-Lab (Keyence Only)",
   "chem_screen" = "In-Lab (Chem-Screen Only)",
-  "cellpose_sam"= "Cellpose SAM",
+  "cellpose_sam"= "Cellpose-SAM",
   "interhuman" = "Human\nagreement",
   "uw"      = "Cross Genotype (Alt Micrscope, Reporter)"
 )
@@ -287,6 +288,4 @@ chem_screen_per_image_tbl <- chem_screen_res$per_image
 
 fs::file_create("R/local_configs.R") # will not overwrite
 
-source("R/pptx_configs.R")
 source("R/local_configs.R")
-source("R/figs/shared_plotting/cp_metric_plotting.R")

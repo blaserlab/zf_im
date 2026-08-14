@@ -1,5 +1,3 @@
-source(file.path(getwd(),"/R/figs/staging/gpu_cost_f1_scatter.R"))
-
 
 variant_label_map_short <- c(
   "full_img" = "Full",

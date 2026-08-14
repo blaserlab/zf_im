@@ -1,6 +1,3 @@
-library(gt)
-library(tibble)
-
 gen_tab <- tribble(
   ~Input, ~Keyence_StarDist, ~Keyence_mcSAM, ~Keyence_CpSAM,
   ~Chem_StarDist, ~Chem_mcSAM, ~Chem_CpSAM,

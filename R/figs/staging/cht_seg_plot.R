@@ -49,7 +49,7 @@ plot_cht_results_multi <- function(
     theme_x30 +
     theme(
       legend.position = "none",
-      strip.text = element_text(size = 6.5),
+      strip.text = element_text(size = 6),
       panel.spacing.x = unit(0.15, "lines"
       )
     )
@@ -58,9 +58,3 @@ plot_cht_results_multi <- function(
 
 cht_seg_plot <- plot_cht_results_multi(chosen_cht_model_val_data)
 
-f <- chosen_cht_model_val_data$data |>
-  distinct(dataset, .keep_all = T)
-
-
-k <- best_current_own_runs |>
-  distinct(best_json_path, .keep_all = T)
