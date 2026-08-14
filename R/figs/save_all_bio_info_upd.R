@@ -134,12 +134,17 @@ save_gt_outputs(
 
 ## Supplementary Table S2.
 ## U-Net training settings for CHT localization + HSPC seg models
-
-## Generalist-model inference parameters
 save_gt_outputs(
-  data = stardist_param_gt,
-  stem = "stardist_inference_tested_parameters",
+  data = combined_unet_settings_gt,
+  stem = "combined_unet_training_settings",
   formats = default_gt_formats
+)
+
+## Supplementary Table S3. Generalist model inference hyperparameter grids and
+## image-set-specific rescaling factors.
+save_table_outputs(
+  table_data = stardist_param_gt,
+  stem = "stardist_inference_tested_parameters",
 )
 
 save_gt_outputs(
