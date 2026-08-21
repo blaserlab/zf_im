@@ -110,7 +110,6 @@ build_single_image_component_latency_summary <- function(
 
       wall_time_mean_s = num_col(latency_tbl, "wall_time_mean_s"),
       wall_time_median_s = num_col(latency_tbl, "wall_time_median_s"),
-      wall_time_std_s = num_col(latency_tbl, "wall_time_std_s"),
       wall_time_min_s = num_col(latency_tbl, "wall_time_min_s"),
       wall_time_max_s = num_col(latency_tbl, "wall_time_max_s"),
 
@@ -124,9 +123,6 @@ build_single_image_component_latency_summary <- function(
       n_full_img_equiv = num_col(latency_tbl, "n_full_img_equiv"),
       n_patches_equiv = num_col(latency_tbl, "n_patches_equiv"),
       patches_per_full_img = num_col(latency_tbl, "patches_per_full_img"),
-
-      warmup_runs = num_col(latency_tbl, "warmup_runs"),
-      repeat_runs = num_col(latency_tbl, "repeat_runs"),
 
       peak_cpu_ram_gb = num_col(latency_tbl, "peak_cpu_ram_gb"),
 
@@ -168,7 +164,6 @@ build_single_image_component_latency_summary <- function(
 
       wall_time_mean_s = summary_or_na(wall_time_mean_s),
       wall_time_median_s = summary_or_na(wall_time_median_s),
-      wall_time_std_s = summary_or_na(wall_time_std_s),
       wall_time_min_s = summary_or_na(wall_time_min_s),
       wall_time_max_s = summary_or_na(wall_time_max_s),
 
@@ -184,10 +179,6 @@ build_single_image_component_latency_summary <- function(
       n_full_img_equiv = max_or_na(n_full_img_equiv),
       n_patches_equiv = max_or_na(n_patches_equiv),
       patches_per_full_img = max_or_na(patches_per_full_img),
-
-      warmup_runs = max_or_na(warmup_runs),
-      repeat_runs = max_or_na(repeat_runs),
-
       peak_cpu_ram_gb = max_or_na(peak_cpu_ram_gb),
       peak_gpu_vram_gb = max_or_na(peak_gpu_vram_gb),
 
@@ -200,17 +191,17 @@ build_single_image_component_latency_summary <- function(
     dplyr::mutate(
       input_scope_chr = dplyr::case_when(
         strategy == "own_method" & input_scope_norm == "cht" ~
-          "CHT segmentation",
+          "CHT Seg",
         input_scope_norm == "prep" ~
-          "Patch preparation",
+          "Patch Prep",
         strategy == "own_method" & input_scope_norm == "hspc" ~
-          "HSPC segmentation",
+          "HSPC Seg",
         input_scope_norm == "full_img" ~
           "Full image",
         input_scope_norm == "cht" ~
-          "Cht",
+          "CHT",
         input_scope_norm == "patches" ~
-          "CHT + patch",
+          "CHT + Patch",
         TRUE ~ as.character(input_scope_norm)
       ),
 
@@ -321,13 +312,16 @@ build_single_image_component_latency_gt <- function(summary_tbl) {
       latency_per_input_ms,
       throughput_full_img_equiv_per_s,
       throughput_inputs_per_s,
-      wall_time_std_s,
 
       peak_gpu_vram_gb,
       peak_cpu_ram_gb,
-      warmup_runs,
-      repeat_runs,
       gpu_class
+    ) |>
+    dplyr::mutate(
+      gpu_class = stringr::str_remove(
+        gpu_class,
+        stringr::regex("^NVIDIA\\s+", ignore_case = TRUE)
+      )
     )
 
   display_tbl |>
@@ -348,12 +342,9 @@ build_single_image_component_latency_gt <- function(summary_tbl) {
       latency_per_input_ms = "Latency / input (ms)",
       throughput_full_img_equiv_per_s = "Image equiv./s",
       throughput_inputs_per_s = "Inputs/s",
-      wall_time_std_s = "Run SD (s)",
 
       peak_gpu_vram_gb = "Peak GPU VRAM (GB)",
       peak_cpu_ram_gb = "Peak CPU RAM (GB)",
-      warmup_runs = "Warmups",
-      repeat_runs = "Repeats",
       gpu_class = "GPU class"
     ) |>
     gt::tab_spanner(
@@ -373,17 +364,14 @@ build_single_image_component_latency_gt <- function(summary_tbl) {
         component_latency_s,
         latency_per_input_ms,
         throughput_full_img_equiv_per_s,
-        throughput_inputs_per_s,
-        wall_time_std_s
-      )
+        throughput_inputs_per_s
+        )
     ) |>
     gt::tab_spanner(
       label = "Resource use / benchmark context",
       columns = c(
         peak_gpu_vram_gb,
         peak_cpu_ram_gb,
-        warmup_runs,
-        repeat_runs,
         gpu_class
       )
     ) |>
@@ -393,8 +381,6 @@ build_single_image_component_latency_gt <- function(summary_tbl) {
         effective_image_batch,
         n_full_img_equiv,
         n_inputs,
-        warmup_runs,
-        repeat_runs
       ),
       decimals = 0
     ) |>
@@ -404,9 +390,8 @@ build_single_image_component_latency_gt <- function(summary_tbl) {
     ) |>
     gt::fmt_number(
       columns = c(
-        component_latency_s,
-        wall_time_std_s
-      ),
+        component_latency_s
+        ),
       decimals = 2
     ) |>
     gt::fmt_number(
@@ -430,27 +415,6 @@ build_single_image_component_latency_gt <- function(summary_tbl) {
     gt::fmt_missing(
       columns = gt::everything(),
       missing_text = "—"
-    ) |>
-    gt::tab_options(
-      table.font.size = gt::px(10),
-      data_row.padding = gt::px(2),
-      row_group.font.weight = "bold",
-      row_group.background.color = "#F3F3F3",
-      stub.font.weight = "bold",
-      column_labels.font.weight = "bold",
-      table.width = gt::pct(100),
-      table.layout = "fixed"
-    ) |>
-    gt::cols_width(
-      row_stub ~ gt::px(165),
-      input_representation ~ gt::px(75),
-      batch_size ~ gt::px(55),
-      effective_image_batch ~ gt::px(65),
-      n_full_img_equiv ~ gt::px(60),
-      n_inputs ~ gt::px(60),
-      patches_per_full_img ~ gt::px(75),
-      gpu_class ~ gt::px(95),
-      gt::everything() ~ gt::px(75)
     )
 }
 
@@ -531,7 +495,7 @@ throughput_latency_summary_numeric <-
     method_label_map = method_label_map,
     short_dataset_map = short_dataset_map,
     latency_col = "ms_per_full_img_equiv",
-    summary_fun = median
+    summary_fun = min
   )
 
 throughput_latency_summary_numeric |>
@@ -541,6 +505,7 @@ throughput_latency_summary_numeric |>
 throughput_component_gt <-
   build_single_image_component_latency_gt(
     throughput_latency_summary_numeric
-  )
+  ) |>
+  gt::cols_hide(columns = effective_image_batch)
 
 throughput_component_gt

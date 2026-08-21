@@ -276,7 +276,7 @@ plot_generalist_inf_allpoints_star_best <- function(
 
   method_levels <- c(
     "Cellpose-SAM",
-    "Micro-SAM",
+    "microSAM",
     "StarDist-fluo",
     "StarDist-dsb2018"
   )
@@ -298,7 +298,7 @@ plot_generalist_inf_allpoints_star_best <- function(
 
     microsam_summary |>
       dplyr::mutate(
-        method_family = "Micro-SAM"
+        method_family = "microSAM"
       )
   ) |>
     dplyr::filter(dataset %in% dataset_order) |>

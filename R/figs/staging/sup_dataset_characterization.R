@@ -44,16 +44,24 @@ make_dataset_split_gt_table_from_data <- function(
   gt_table
 }
 
+combined_table_data <- dataset_characterization_df$combined$table_data |>
+  dplyr::mutate(
+    magnification = dplyr::if_else(
+      dataset_name == "Chem Screen",
+      "20x",
+      magnification
+    ),
+    dataset_label = sprintf(
+      "<b><i>%s</i></b><br><b>Microscope</b> %s<br><b>Magnification</b> %s",
+      dataset_name,
+      microscope,
+      magnification
+    )
+  )
+
 gt_sup_ds_character_table <- make_dataset_split_gt_table_from_data(
-  table_data = dataset_characterization_df$combined$table_data,
+  table_data = combined_table_data,
   metric_labels = dataset_characterization_df$metric_labels,
   show_metadata_columns =
     dataset_characterization_df$combined$show_metadata_columns
-)
-
-uw_sup_ds_character_table <- make_dataset_split_gt_table_from_data(
-  table_data = dataset_characterization_df$uw$table_data,
-  metric_labels = dataset_characterization_df$metric_labels,
-  show_metadata_columns =
-    dataset_characterization_df$uw$show_metadata_columns
 )

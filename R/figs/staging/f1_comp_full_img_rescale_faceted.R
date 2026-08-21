@@ -10,7 +10,7 @@ method_order_simple <- c(
 method_label_simple <- c(
   interhuman = "Human\nagreement",
   cellpose_sam = "Cellpose-SAM",
-  micro_sam = "Micro-SAM",
+  micro_sam = "microSAM",
   stardist = "StarDist"
 )
 

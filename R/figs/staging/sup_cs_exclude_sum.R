@@ -1,45 +1,16 @@
-qc_retention <- chem_screen_excluded_imgs |>
-  mutate(
+qc_retention_table_df <- chem_screen_excluded_imgs |>
+  dplyr::mutate(
     treatment = as.character(treatment),
     concentration = as.numeric(concentration),
     usable = as.logical(usable)
   ) |>
-  group_by(treatment, concentration) |>
-  summarise(
-    n_total = n(),
-    n_used = sum(usable %in% TRUE, na.rm = TRUE),
-    n_unused = sum(usable %in% FALSE, na.rm = TRUE),
-    pct_unused = 100 * n_unused / n_total,
+  dplyr::group_by(treatment, concentration) |>
+  dplyr::summarise(
+    total = dplyr::n(),
+    retained = sum(usable %in% TRUE),
+    excluded = sum(usable %in% FALSE),
+    excluded_percent = 100 * excluded / total,
     .groups = "drop"
-  ) |>
-  mutate(
-    label = paste0(
-      n_used, "/", n_total,
-      "\n",
-      n_unused, " excl."
-    )
-  ) |> ggplot(aes(x = factor(concentration, levels = sort(unique(concentration))), y = treatment, fill = pct_unused
-  )
-  ) +
-  geom_tile(
-    color = "white",
-    linewidth = 0.5
-  ) +
-  geom_text(
-    aes(label = label),
-    size = 2.7,
-    lineheight = 0.9
-  ) +
-  scale_fill_gradient(
-    low = "white",
-    high = "darkblue",
-    limits = c(0, 100),
-    labels = function(x) paste0(x, "%"),
-    name = "Excluded\nimages"
-  ) +
-  labs(
-    x = "Concentration",
-    y = "Treatment"
   )
 
 qc_df_grouped <- chem_screen_excluded_imgs |>
@@ -97,6 +68,21 @@ qc_df_grouped <- chem_screen_excluded_imgs |>
     )
   )
 
+chem_screen_exclude_by_conc_gt <- qc_retention_table_df |>
+  gt::gt() |>
+  gt::cols_label(
+    treatment = "Treatment",
+    concentration = "Concentration",
+    total = "Total",
+    retained = "Retained",
+    excluded = "Excluded",
+    excluded_percent = "Excluded (%)"
+  ) |>
+  gt::fmt_number(
+    columns = excluded_percent,
+    decimals = 1
+  )
+
 cs_exclude_reason_tbl <- qc_df_grouped |>
   dplyr::filter(usable %in% FALSE) |>
   dplyr::count(treatment, note_group, name = "n", .drop = FALSE) |>
@@ -106,7 +92,7 @@ cs_exclude_reason_tbl <- qc_df_grouped |>
     values_fill = 0
   )
 
-cs_exclude_reason_gt <- cs_exclude_reason_tbl |>
+chem_screen_exclude_reason_gt <- cs_exclude_reason_tbl |>
   dplyr::mutate(
     total_excluded = rowSums(
       dplyr::across(where(is.numeric)),
@@ -120,4 +106,5 @@ cs_exclude_reason_gt <- cs_exclude_reason_tbl |>
     total_excluded = "Total excluded"
   )
 
-cs_exclude_reason_gt
+
+chem_screen_exclude_reason_gt

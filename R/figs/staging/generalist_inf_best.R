@@ -22,7 +22,7 @@ make_f1_boxplot_multi_best_vertical <- function(
   method_labels <- c(
     interhuman = "Interhuman",
     cellpose_sam = "Cellpose-SAM",
-    micro_sam = "Micro-SAM",
+    micro_sam = "microSAM",
     stardist = "StarDist-fluo"
   )
 

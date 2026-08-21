@@ -451,9 +451,8 @@ build_training_compute_summary <- function(
 
 # ---------------- GT table ----------------
 
-build_training_compute_gt <- function(summary_tbl) {
-
-  display_tbl <- summary_tbl |>
+build_training_compute_table_data <- function(summary_tbl) {
+  summary_tbl |>
     mutate(
       row_stub = input_scope_chr
     ) |>
@@ -476,6 +475,11 @@ build_training_compute_gt <- function(summary_tbl) {
       disk_burden_gb,
       gpu_class
     )
+}
+
+build_training_compute_gt <- function(summary_tbl) {
+
+  display_tbl <- build_training_compute_table_data(summary_tbl)
 
   display_tbl |>
     gt(
@@ -560,25 +564,8 @@ build_training_compute_gt <- function(summary_tbl) {
     fmt_missing(
       columns = everything(),
       missing_text = "—"
-    ) |>
-    tab_options(
-      table.font.size = px(10),
-      data_row.padding = px(2),
-      row_group.font.weight = "bold",
-      row_group.background.color = "#F3F3F3",
-      stub.font.weight = "bold",
-      column_labels.font.weight = "bold",
-      table.width = pct(100),
-      table.layout = "fixed"
-    ) |>
-    cols_width(
-      row_stub ~ px(145),
-      patch_size_or_input_dim ~ px(85),
-      trainable_parameters ~ px(95),
-      gpu_class ~ px(80),
-      everything() ~ px(75)
     )
-}
+  }
 
 # ---------------- run ----------------
 runtime_component_summary_numeric <- build_training_compute_summary(
@@ -586,6 +573,15 @@ runtime_component_summary_numeric <- build_training_compute_summary(
   own_hspc_runtime_all = own_hspc_runtime_all,
   cht_seg_training_rt_df = cht_seg_training_rt_df,
   best_json_path_per_dataset = best_json_path_per_dataset
+) |> ## remove interhuman
+  dplyr::filter(
+    !stringr::str_detect(
+      stringr::str_to_lower(method_chr),
+      "^inter[ _-]?human$"
+    )
+  )
+runtime_component_summary_table_df <- build_training_compute_table_data(
+  runtime_component_summary_numeric
 )
 
 runtime_component_summary_numeric |>

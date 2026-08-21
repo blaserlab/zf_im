@@ -411,7 +411,7 @@ generalist_training_settings <- write_generalist_training_settings(
   gen_comp_pw_full_img_met_df
 )
 
-gen_train_hyperparam_table <- tribble(
+gen_train_hyperparam_table_df <- tribble(
   ~Setting, ~"Cellpose-SAM", ~"microSAM", ~"StarDist",
   "Starting model", "`cpsam`", "`vit_b_lm`", "`2D_versatile_fluo`",
   "Training patch/input size", "224 × 224 (default)", "512 × 512 (default)", "256 × 256 (default)",
@@ -429,7 +429,7 @@ gen_train_hyperparam_table <- tribble(
   "0 (default)"
 )
 
-gen_train_hyperparam_table <- gen_train_hyperparam_table |>
+gen_train_hyperparam_table <- gen_train_hyperparam_table_df |>
   gt() |>
   fmt_markdown(columns = everything()) |>
   tab_options(

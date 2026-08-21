@@ -1,18 +1,16 @@
 source(here::here("R", "configs.R"))
 
 save_table_outputs <- function(
-    gt_table = NULL,
-    table_data,
+    gt_table,
     stem,
     formats = c("docx", "pdf", "png"),
     format_args = list(),
-    width_in = 7
+    width_in = 7,
+    wrap_values = FALSE
 ) {
   valid_formats <- c("docx", "pdf", "png")
   invalid_formats <- setdiff(formats, valid_formats)
-  if (is.null(gt_table)) {
-    gt_table <- gt::gt(table_data)
-  }
+
   if (length(invalid_formats) > 0) {
     stop(
       "Unsupported format(s): ",
@@ -25,12 +23,24 @@ save_table_outputs <- function(
     stop("`gt_table` must be a gt table.", call. = FALSE)
   }
 
-  if (!is.data.frame(table_data)) {
-    stop("`table_data` must be a data frame.", call. = FALSE)
+  if (
+    !is.numeric(width_in) ||
+    length(width_in) != 1L ||
+    !is.finite(width_in) ||
+    width_in <= 0 ||
+    width_in > 8.5
+  ) {
+    stop(
+      "`width_in` must be one number greater than 0 and at most 8.5.",
+      call. = FALSE
+    )
   }
 
   if (!exists("tables_out", inherits = TRUE)) {
-    stop("`tables_out` must be defined in configs.R.", call. = FALSE)
+    stop(
+      "`tables_out` must be defined in configs.R.",
+      call. = FALSE
+    )
   }
 
   dir.create(
@@ -39,152 +49,102 @@ save_table_outputs <- function(
     showWarnings = FALSE
   )
 
-  make_word_table <- function(font_size, measure = FALSE) {
-    word_table <- table_data |>
-      flextable::flextable() |>
-      flextable::theme_booktabs() |>
-      flextable::font(
-        fontname = "Arial",
-        part = "all"
-      ) |>
-      flextable::fontsize(
-        size = font_size,
-        part = "all"
-      ) |>
-      flextable::bold(
-        bold = TRUE,
-        part = "header"
-      ) |>
-      flextable::valign(
-        valign = "center",
-        part = "all"
-      ) |>
-      flextable::align_text_col(
-        align = "left"
-      ) |>
-      flextable::align_nottext_col(
-        align = "right"
-      ) |>
-      flextable::padding(
-        padding = 2,
-        part = "all"
-      )
-
-    if (measure) {
-      word_table <- word_table |>
-        flextable::autofit()
-    } else {
-      word_table <- word_table |>
-        flextable::set_table_properties(
-          layout = "autofit",
-          width = 1
-        )
-    }
-
-    word_table
-  }
-
-  font_candidates <- c(9, 8.5, 8, 7.5, 7)
-  font_size <- min(font_candidates)
-  measured_width <- NA_real_
-  fits_without_wrapping <- FALSE
-
-  for (candidate in font_candidates) {
-    measured_table <- make_word_table(
-      font_size = candidate,
-      measure = TRUE
-    )
-
-    candidate_width <- flextable::flextable_dim(
-      measured_table,
-      unit = "in"
-    )$widths
-
-    measured_width <- candidate_width
-
-    if (is.finite(candidate_width) && candidate_width <= width_in) {
-      font_size <- candidate
-      fits_without_wrapping <- TRUE
-      break
-    }
-  }
-
-  message(
-    sprintf(
-      paste0(
-        "Using %.1f pt for %d columns; ",
-        "natural table width is %.2f inches%s."
-      ),
-      font_size,
-      ncol(table_data),
-      measured_width,
-      if (fits_without_wrapping) {
-        ""
-      } else {
-        "; Word will wrap cells to remain within 7 inches"
-      }
-    )
+  # Count the visible data and stub columns.
+  displayed_data <- gt::extract_body(
+    gt_table,
+    build_stage = "init",
+    incl_hidden_cols = FALSE,
+    incl_stub_cols = TRUE,
+    output = "word"
   )
 
-  word_table <- make_word_table(
-    font_size = font_size,
-    measure = FALSE
-  )
+  column_count <- ncol(displayed_data)
+
+  font_size <- if (column_count <= 6) {
+    9
+  } else if (column_count <= 9) {
+    8
+  } else if (column_count <= 12) {
+    7.5
+  } else if (column_count <= 15) {
+    7
+  } else {
+    6.5
+  }
 
   width_px <- round(width_in * 96)
   font_size_px <- font_size * 96 / 72
+  png_viewport_px <- width_px + 32L
+
+  body_whitespace <- if (wrap_values) {
+    "normal"
+  } else {
+    "nowrap"
+  }
 
   styled_gt_table <- gt_table |>
     gt::tab_options(
       table.width = gt::px(width_px),
       container.width = gt::px(width_px),
-      table.layout = "fixed",
+      table.layout = "auto",
+
       table.font.names = c(
         "Times New Roman",
-        "Liberation Sans"
-        ),
+        "Liberation Serif"
+      ),
       table.font.size = gt::px(font_size_px),
       column_labels.font.size = gt::px(font_size_px),
       column_labels.font.weight = "bold",
-      column_labels.padding = gt::px(4),
-      column_labels.padding.horizontal = gt::px(4),
-      data_row.padding = gt::px(3),
-      data_row.padding.horizontal = gt::px(4),
+
+      # Dense body rows
+      data_row.padding = gt::px(0),
+      data_row.padding.horizontal = gt::px(2),
+
+      # Dense group-heading rows
+      row_group.padding = gt::px(1),
+      row_group.padding.horizontal = gt::px(2),
+
+      # Compact headers
+      column_labels.padding = gt::px(2),
+      column_labels.padding.horizontal = gt::px(2),
+
+      # Thinner separators
+      table_body.hlines.width = gt::px(0.5),
+      row_group.border.top.width = gt::px(1),
+      row_group.border.bottom.width = gt::px(1),
+
       table.margin.left = gt::px(0),
-      table.margin.right = gt::px(0)
+      table.margin.right = gt::px(0),
+
+      # Tighter line spacing for PNG/PDF
+      table.additional_css = paste0(
+        "tbody td, tbody th {",
+        "line-height: 1.0;",
+        "}"
+      )
+    ) |>
+    gt::tab_style(
+      style = gt::cell_text(
+        whitespace = body_whitespace,
+        v_align = "middle"
+      ),
+      locations = list(
+        gt::cells_body(columns = gt::everything()),
+        gt::cells_stub(rows = gt::everything())
+      )
     )
 
-  side_margin <- (8.5 - width_in) / 2
-
-  word_section <- officer::prop_section(
-    page_size = officer::page_size(
-      orient = "portrait",
-      width = 8.5,
-      height = 11
-    ),
-    page_margins = officer::page_mar(
-      top = 0.75,
-      bottom = 0.75,
-      left = side_margin,
-      right = side_margin
-    ),
-    type = "continuous"
-  )
-
   default_format_args <- list(
-    docx = list(
-      pr_section = word_section,
-      align = "center"
-    ),
+    docx = list(),
     pdf = list(
       vwidth = width_px,
       zoom = 1,
       expand = 0
     ),
     png = list(
-      vwidth = width_px,
+      vwidth = png_viewport_px,
       zoom = 2,
-      expand = 0
+      expand = 5
     )
   )
 
@@ -199,53 +159,72 @@ save_table_outputs <- function(
     )
   }
 
-  output_paths <- character()
+  output_paths <- stats::setNames(
+    file.path(
+      tables_out,
+      paste0(stem, ".", formats)
+    ),
+    formats
+  )
 
   for (extension in formats) {
-    output_file <- file.path(
-      tables_out,
-      paste0(stem, ".", extension)
+    output_file <- output_paths[[extension]]
+
+    message(
+      "Saving: ",
+      output_file,
+      " (",
+      font_size,
+      " pt; ",
+      column_count,
+      " columns)"
     )
 
-    extra_args <- merge_arguments(
-      defaults = default_format_args[[extension]],
-      overrides = format_args[[extension]]
-    )
-
-    message("Saving: ", output_file)
+    do.call(
+      gt::gtsave,
+      c(
+        list(
+          data = styled_gt_table,
+          filename = output_file
+        ),
+        merge_arguments(
+          default_format_args[[extension]],
+          format_args[[extension]]
+        )
+      )
+    ) # This closing parenthesis was missing
 
     if (extension == "docx") {
-      do.call(
-        flextable::save_as_docx,
-        c(
-          list(
-            values = list(word_table),
-            path = output_file
-          ),
-          extra_args
+      side_margin <- (8.5 - width_in) / 2
+
+      word_section <- officer::prop_section(
+        page_size = officer::page_size(
+          orient = "portrait",
+          width = 8.5,
+          height = 11
+        ),
+        page_margins = officer::page_mar(
+          top = 0.75,
+          bottom = 0.75,
+          left = side_margin,
+          right = side_margin
         )
       )
-    } else {
-      do.call(
-        gt::gtsave,
-        c(
-          list(
-            data = styled_gt_table,
-            filename = output_file
-          ),
-          extra_args
-        )
+
+      word_doc <- officer::read_docx(output_file) |>
+        officer::body_set_default_section(word_section)
+
+      print(
+        word_doc,
+        target = output_file
       )
     }
-
-    output_paths[[extension]] <- output_file
   }
 
   invisible(list(
     paths = output_paths,
     font_size_pt = font_size,
-    measured_width_in = measured_width,
-    gt_table = styled_gt_table,
-    docx_table = word_table
+    column_count = column_count,
+    gt_table = styled_gt_table
   ))
 }
