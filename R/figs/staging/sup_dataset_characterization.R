@@ -47,7 +47,7 @@ make_dataset_split_gt_table_from_data <- function(
 combined_table_data <- dataset_characterization_df$combined$table_data |>
   dplyr::mutate(
     magnification = dplyr::if_else(
-      dataset_name == "Chem Screen",
+      dataset_name == "Opera Phenix",
       "20x",
       magnification
     ),

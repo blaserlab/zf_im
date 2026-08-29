@@ -2,7 +2,7 @@
 
 inf_dataset_map <- c(
   keyence = "Keyence",
-  chem_screen = "Chem Screen\n(Cropped to CHT)"
+  chem_screen = "Opera Phenix\n(Cropped to CHT)"
 )
 
 inf_dataset_order <- names(inf_dataset_map)

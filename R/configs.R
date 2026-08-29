@@ -138,7 +138,7 @@ long_method_label_map <- c(
 
 short_dataset_map <- c(
   "keyence"     = "Keyence",
-  "chem_screen" = "Chem Screen",
+  "chem_screen" = "Opera Phoenix",
   "combined" = "Combined",
   "uw"          = "Out-of-Domain"
 )
@@ -188,11 +188,11 @@ variant_shape_map <- c(
 
 variant_color_map <- c(
   interhuman = "grey55",
-  no_scale   = "#1B9E77", # Dark2 green
-  full_img   = "#D95F02", # Dark2 orange
-  cht        = "#7570B3", # Dark2 purple
-  patchwise  = "#E7298A", # Dark2 pink/magenta
-  own_method = "#CC79A7"  # keep U-Net color
+  no_scale   = "#1B9E77",
+  full_img   = "#D95F02",
+  cht        = "#7570B3",
+  patchwise  = "#E7298A",
+  own_method = "#CC79A7"
 )
 
 method_order <- c(

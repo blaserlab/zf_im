@@ -146,7 +146,7 @@ write_generalist_training_settings <- function(
 
   shared_generalist_training_settings <- tibble::tribble(
     ~setting, ~value,
-    "Datasets", "Keyence, Chem Screen, Combined",
+    "Datasets", "Keyence, Opera Phenix, Combined",
     "Preprocessing variants", "full_img, cht, patchwise",
     "Model-selection metric", "tuning-set F1 at IoU >= 0.5",
     "Checkpoint selection", "highest tuning-set F1",

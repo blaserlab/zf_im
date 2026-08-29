@@ -37,7 +37,7 @@ validate_unet_training_metadata <- function(x) {
 pretty_dataset_name <- function(dataset) {
   dataset_names <- c(
     keyence = "Keyence",
-    chem_screen = "Chem Screen",
+    chem_screen = "Opera Phenix",
     combined = "Combined"
   )
 
@@ -72,12 +72,12 @@ format_initialization <- function(starting_model, model_key = NULL) {
     nzchar(as.character(starting_model)) &
     tolower(as.character(starting_model)) != "none"
 
-  out[has_starting_model] <- "Fine-tuned from Chem Screen CHT U-Net"
+  out[has_starting_model] <- "Fine-tuned from Opera Phenix CHT U-Net"
 
   if (!is.null(model_key)) {
     out[
       has_starting_model & model_key == "model_cht_large"
-    ] <- "Chem Screen CHT checkpoint"
+    ] <- "Opera Phenix CHT checkpoint"
   }
 
   out

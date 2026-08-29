@@ -166,14 +166,14 @@ save_table_outputs(
 ## Supplementary Table S6. External microscopy datasets used in the CLIP image-domain comparison
 ## this is an Excel sheet created externally!!
 
-## Supplementary Table S7. (Results) Excluded Chem Screen by Concentration
+## Supplementary Table S7. (Results) Excluded Opera Phenix by Concentration
 save_table_outputs(
   gt_table = chem_screen_exclude_by_conc_gt,
   stem = "sup_table_6_chem_screen_exclude_by_conc_gt",
   formats = default_gt_formats
 )
 
-## Supplementary Table S8. (Results) Excluded Chem Screen Reasoning
+## Supplementary Table S8. (Results) Excluded Opera Phenix Reasoning
 save_table_outputs(
   gt_table = chem_screen_exclude_reason_gt,
   stem = "sup_table_7_chem_screen_exclude_reason_gt",

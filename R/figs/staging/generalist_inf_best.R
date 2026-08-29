@@ -6,8 +6,18 @@ make_f1_boxplot_multi_best_vertical <- function(
     highlight_median = TRUE,
     median_color = "black",
     median_size = 3.8,
-    median_stroke = 1.0,
+    median_stroke = 1,
     jitter_width = 0.12,
+    box_width = 0.60,
+    box_fill = NA,
+    box_color = "black",
+    box_alpha = 0.85,
+    box_linewidth = 0.3,
+    point_shape = 21,
+    point_color = "black",
+    point_fill = "grey85",
+    point_alpha = 1,
+    point_size = 1.8,
     right_margin_pt = 20,
     print_median_rows = TRUE
 ) {
@@ -110,32 +120,32 @@ make_f1_boxplot_multi_best_vertical <- function(
     )
   }
 
-  ggplot2::ggplot() +
+  ggplot() + ggplot2::geom_boxplot(
+    data = combined_df,
+    ggplot2::aes(
+      x = plot_method,
+      y = f1
+    ),
+    width = box_width,
+    outlier.shape = NA,
+    fill = box_fill,
+    colour = box_color,
+    alpha = box_alpha,
+    linewidth = box_linewidth
+  ) +
 
-    # Generalist model distributions
-    ggplot2::geom_boxplot(
-      data = model_plot_df,
-      ggplot2::aes(
-        x = plot_method,
-        y = f1
-      ),
-      width = 0.45,
-      outlier.shape = NA,
-      fill = "grey82",
-      colour = "grey35",
-      alpha = 0.85,
-      linewidth = 0.3
-    ) +
+    # All individual observations
     ggplot2::geom_point(
-      data = model_plot_df,
+      data = combined_df,
       ggplot2::aes(
         x = plot_method,
         y = f1
       ),
-      shape = 16,
-      colour = "grey35",
-      alpha = 0.55,
-      size = 1.6,
+      shape = point_shape,
+      colour = point_color,
+      fill = point_fill,
+      alpha = point_alpha,
+      size = point_size,
       position = ggplot2::position_jitter(
         width = jitter_width,
         height = 0,
@@ -143,40 +153,7 @@ make_f1_boxplot_multi_best_vertical <- function(
       )
     ) +
 
-    # Human agreement reference
-    ggplot2::geom_boxplot(
-      data = human_plot_df,
-      ggplot2::aes(
-        x = plot_method,
-        y = f1
-      ),
-      width = 0.45,
-      outlier.shape = NA,
-      fill = "white",
-      colour = "black",
-      alpha = 1,
-      linewidth = 0.45
-    ) +
-    ggplot2::geom_point(
-      data = human_plot_df,
-      ggplot2::aes(
-        x = plot_method,
-        y = f1
-      ),
-      shape = 21,
-      fill = "white",
-      colour = "black",
-      stroke = 0.45,
-      alpha = 0.75,
-      size = 1.8,
-      position = ggplot2::position_jitter(
-        width = jitter_width,
-        height = 0,
-        seed = 1
-      )
-    ) +
-
-    # Optional marker for median/representative StarDist image
+    # Optional representative-image marker
     {
       if (highlight_median) {
         ggplot2::geom_point(

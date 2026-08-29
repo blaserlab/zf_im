@@ -43,13 +43,13 @@ cutoff_percentile_df <- cs_sum |>
 chosen_cutoff <- 2048
 
 cutoff_color_map <- c(
-  "Chem Screen\n(below cutoff)" = "#B8860B",
-  "Oversized\nChem Screen\n(above cutoff)" = "#533c05"
+  "Opera Phenix\n(below cutoff)" = "#B8860B",
+  "Oversized\nOpera Phenix\n(above cutoff)" = "#533c05"
 )
 
 line_type_map <- c(
-  "Chem Screen\n(below cutoff)" = "solid",
-  "Oversized\nChem Screen\n(above cutoff)" = "dashed"
+  "Opera Phenix\n(below cutoff)" = "solid",
+  "Oversized\nOpera Phenix\n(above cutoff)" = "dashed"
 )
 
 plot_df <- cs_cutoff_metrics |>
@@ -65,12 +65,12 @@ plot_df <- cs_cutoff_metrics |>
     ),
     dataset = dplyr::recode(
       split_size,
-      normal = "Chem Screen\n(below cutoff)",
-      large = "Oversized\nChem Screen\n(above cutoff)"
+      normal = "Opera Phenix\n(below cutoff)",
+      large = "Oversized\nOpera Phenix\n(above cutoff)"
     ),
     dataset = factor(
       dataset,
-      levels = c("Chem Screen\n(below cutoff)", "Oversized\nChem Screen\n(above cutoff)")
+      levels = c("Opera Phenix\n(below cutoff)", "Oversized\nOpera Phenix\n(above cutoff)")
     )
   )
 

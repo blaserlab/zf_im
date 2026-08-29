@@ -76,7 +76,7 @@ pretty_dataset <- function(x) {
   case_when(
     is.na(x0) | x0 == "" | x0 == "NA" ~ NA_character_,
     str_detect(x0, regex("keyence", ignore_case = TRUE)) ~ "Keyence",
-    str_detect(x0, regex("chem", ignore_case = TRUE)) ~ "Chem Screen",
+    str_detect(x0, regex("chem", ignore_case = TRUE)) ~ "Opera Phenix",
     str_detect(x0, regex("combined", ignore_case = TRUE)) ~ "Combined",
     TRUE ~ tools::toTitleCase(gsub("_|-", " ", x0))
   )
@@ -115,13 +115,13 @@ pretty_cht_group_header <- function(dataset_chr, variant_key) {
     dataset_chr == "Keyence" ~
       "Keyence",
 
-    dataset_chr == "Chem Screen" &
+    dataset_chr == "Opera Phenix" &
       str_detect(variant_key, regex("^cht_seg$", ignore_case = TRUE)) ~
-      "Chem Screen - below cutoff",
+      "Opera Phenix - below cutoff",
 
-    dataset_chr == "Chem Screen" &
+    dataset_chr == "Opera Phenix" &
       str_detect(variant_key, regex("cht_seg_large|large", ignore_case = TRUE)) ~
-      "Chem Screen - above cutoff (oversized)",
+      "Opera Phenix - above cutoff (oversized)",
 
     TRUE ~ paste(dataset_chr, variant_key, sep = " - ")
   )
@@ -412,14 +412,14 @@ build_training_compute_summary <- function(
       ),
       dataset_order = case_when(
         dataset_chr == "Keyence" ~ 1L,
-        dataset_chr == "Chem Screen" ~ 2L,
+        dataset_chr == "Opera Phenix" ~ 2L,
         dataset_chr == "Combined" ~ 3L,
         TRUE ~ 9L
       ),
       cht_order = case_when(
         group_header == "Keyence" ~ 1L,
-        group_header == "Chem Screen - below cutoff" ~ 2L,
-        group_header == "Chem Screen - above cutoff (oversized)" ~ 3L,
+        group_header == "Opera Phenix - below cutoff" ~ 2L,
+        group_header == "Opera Phenix - above cutoff (oversized)" ~ 3L,
         TRUE ~ 9L
       ),
       method_order = case_when(
@@ -561,7 +561,7 @@ build_training_compute_gt <- function(summary_tbl) {
       decimals = 0,
       use_seps = TRUE
     ) |>
-    fmt_missing(
+    sub_missing(
       columns = everything(),
       missing_text = "—"
     )

@@ -240,9 +240,15 @@ gen_ds_column_dend_plot <- ggplot(gen_ds_column_dend_segments) +
     expand = c(0, 0)
   ) +
   scale_y_continuous(
+    limits = c(
+      0,
+      max(gen_ds_column_dend_segments$yend, na.rm = TRUE)
+    ),
     breaks = NULL,
     labels = NULL,
-    expand = expansion(mult = c(0.02, 0.02))
+    expand = expansion(
+      mult = c(0, 0.01)
+    )
   ) +
   labs(x = NULL, y = NULL) +
   theme_void() +
@@ -326,20 +332,15 @@ gen_ds_heatmap_gg <-
   gen_ds_column_dend_plot /
   gen_ds_column_membership_plot /
   gen_ds_heatmap_tile_plot +
-  patchwork::plot_layout(heights = c(0.7, 0.2, 6))
-
-gen_ds_heatmap_metrics_gg <-
-  gen_ds_column_dend_row_gg /
-  gen_ds_column_membership_row_gg /
-  gen_ds_heatmap_body_gg +
-  patchwork::plot_layout(heights = c(0.7, 0.2, 6))
-
+  patchwork::plot_layout(
+    heights = c(0.45, 0.20, 6)
+  )
 
 ### FOR LABELLING
 
 membership_label_map <- c(
   keyence = "Keyence",
-  chem_screen = "Chem screen",
+  chem_screen = "Opera Phenix",
   `micro+cellpose+stardist` = "MS + CP + SD",
   `micro+cellpose` = "MS + CP",
   `micro+stardist` = "MS + SD",
@@ -426,6 +427,8 @@ membership_legend_plot <- ggplot(
     legend.margin = margin(0, 0, 0, 0)
   )
 membership_legend <- cowplot::get_legend(membership_legend_plot)
+
+rel_heights = c(1, 2)
 
 gen_ds_vertical_legend <- cowplot::plot_grid(
   membership_legend,
