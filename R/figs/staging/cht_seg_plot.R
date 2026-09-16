@@ -7,54 +7,115 @@ plot_cht_results_multi <- function(
     y_lab = "Score"
 ) {
   all_df <- data_obj$data |>
-    mutate(metric = factor(metric, levels = c("single_dice", "cell_detected_frac")))
+    dplyr::mutate(
+      metric = factor(
+        metric,
+        levels = c(
+          "single_dice",
+          "cell_detected_frac"
+        )
+      ),
+      dataset_label = stringr::str_replace(
+        as.character(dataset_label),
+        stringr::regex(
+          "\\bChem\\s+Screen\\b",
+          ignore_case = TRUE
+        ),
+        "Opera Phenix"
+      )
+    )
 
   mean_df <- data_obj$mean_data |>
-    mutate(metric = factor(metric, levels = c("single_dice", "cell_detected_frac")))
+    dplyr::mutate(
+      metric = factor(
+        metric,
+        levels = c(
+          "single_dice",
+          "cell_detected_frac"
+        )
+      ),
+      dataset_label = stringr::str_replace(
+        as.character(dataset_label),
+        stringr::regex(
+          "\\bChem\\s+Screen\\b",
+          ignore_case = TRUE
+        ),
+        "Opera Phenix"
+      )
+    )
 
-  plot <- ggplot() +
-    geom_col(
+  plot <- ggplot2::ggplot() +
+    ggplot2::geom_col(
       data = mean_df,
-      aes(x = metric, y = mean_value, fill = method),
+      ggplot2::aes(
+        x = metric,
+        y = mean_value,
+        fill = method
+      ),
       alpha = 0.4,
       color = "black",
       width = 0.70
-      ) +
-    geom_errorbar(
+    ) +
+    ggplot2::geom_errorbar(
       data = mean_df,
-      aes(x = metric, ymin = ymin, ymax = ymax),
+      ggplot2::aes(
+        x = metric,
+        ymin = ymin,
+        ymax = ymax
+      ),
       width = 0.15,
       linewidth = 0.35,
       color = "black"
     ) +
-    geom_jitter(
+    ggplot2::geom_jitter(
       data = all_df,
-      aes(x = metric, y = value, fill = method),
+      ggplot2::aes(
+        x = metric,
+        y = value,
+        fill = method
+      ),
       shape = 21,
       color = "black",
       size = 1.7,
       width = 0.16,
       alpha = 0.8
     ) +
-    facet_wrap(~ dataset_label, nrow = 1) +
-    labs(
+    ggplot2::facet_wrap(
+      ~dataset_label,
+      nrow = 1
+    ) +
+    ggplot2::labs(
       x = NULL,
       y = y_lab
     ) +
-    scale_x_discrete(labels = metric_lab_map) +
-    scale_y_continuous(
-      expand = expansion(mult = c(0.02, 0.04))
+    ggplot2::scale_x_discrete(
+      labels = metric_lab_map
     ) +
-    scale_fill_manual(values = method_color_map, labels = method_label_map) +
+    ggplot2::scale_y_continuous(
+      expand = ggplot2::expansion(
+        mult = c(0.02, 0.04)
+      )
+    ) +
+    ggplot2::scale_fill_manual(
+      values = method_color_map,
+      labels = method_label_map
+    ) +
     theme_x30 +
-    theme(
+    ggplot2::theme(
       legend.position = "none",
-      strip.text = element_text(size = 6),
-      panel.spacing.x = unit(0.15, "lines"
+      strip.text = ggplot2::element_text(
+        size = 6
+      ),
+      panel.spacing.x = grid::unit(
+        0.15,
+        "lines"
       )
     )
+
   return(plot)
 }
 
-cht_seg_plot <- plot_cht_results_multi(chosen_cht_model_val_data)
+cht_seg_plot <- plot_cht_results_multi(
+  chosen_cht_model_val_data
+)
 

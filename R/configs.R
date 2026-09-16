@@ -138,7 +138,7 @@ long_method_label_map <- c(
 
 short_dataset_map <- c(
   "keyence"     = "Keyence",
-  "chem_screen" = "Opera Phoenix",
+  "chem_screen" = "Opera Phenix",
   "combined" = "Combined",
   "uw"          = "Out-of-Domain"
 )

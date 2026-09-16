@@ -66,11 +66,17 @@ hc <- hclust(as.dist(1 - dataset_mat), method = "average")
 ## the combined figure uses ggplots so the flipped boxplots and heatmap all share
 ## the same discrete dataset y scale. Rows and columns both follow the clustering
 ## dendrogram order while the left row dendrogram remains hidden.
+
+relabel_chem_screen <- function(x) {
+  gsub("chem_screen", "opera_phenix", x, fixed = TRUE)
+}
+
 gen_ds_row_levels <- rownames(dataset_mat)[hc$order]
 gen_ds_col_levels <- colnames(dataset_mat)[hc$order]
 gen_ds_y_limits <- rev(gen_ds_row_levels)
 gen_ds_y_scale_labeled <- scale_y_discrete(
   limits = gen_ds_y_limits,
+  labels = relabel_chem_screen,
   drop = FALSE,
   name = NULL
 )
@@ -181,6 +187,7 @@ gen_ds_heatmap_tile_plot <- ggplot(
   geom_tile(color = "white", linewidth = 0.2) +
   scale_x_discrete(
     limits = gen_ds_col_levels,
+    labels = relabel_chem_screen,
     drop = FALSE,
     expand = c(0, 0)
   ) +
@@ -304,14 +311,6 @@ gen_ds_column_membership_plot <- ggplot(
 
 gen_ds_heatmap_metrics_widths <- c(2.5, 1.2, 1.2, 1.4)
 
-gen_ds_heatmap_body_gg <- (
-  gen_ds_heatmap_tile_plot |
-    gen_ds_bg_fg_flipped |
-    gen_ds_area_px_flipped |
-    gen_ds_roi_vs_bg_z_flipped
-) +
-  patchwork::plot_layout(widths = gen_ds_heatmap_metrics_widths)
-
 gen_ds_column_dend_row_gg <- (
   gen_ds_column_dend_plot |
     patchwork::plot_spacer() |
@@ -335,6 +334,14 @@ gen_ds_heatmap_gg <-
   patchwork::plot_layout(
     heights = c(0.45, 0.20, 6)
   )
+
+gen_ds_heatmap_body_gg <- (
+  gen_ds_heatmap_gg |
+    gen_ds_bg_fg_flipped |
+    gen_ds_area_px_flipped |
+    gen_ds_roi_vs_bg_z_flipped
+) +
+  patchwork::plot_layout(widths = gen_ds_heatmap_metrics_widths)
 
 ### FOR LABELLING
 

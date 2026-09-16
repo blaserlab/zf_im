@@ -46,13 +46,25 @@ make_dataset_split_gt_table_from_data <- function(
 
 combined_table_data <- dataset_characterization_df$combined$table_data |>
   dplyr::mutate(
+    dataset_name = stringr::str_replace_all(
+      as.character(dataset_name),
+      stringr::regex(
+        "\\bChem\\s+Screen\\b",
+        ignore_case = TRUE
+      ),
+      "Opera Phenix"
+    ),
     magnification = dplyr::if_else(
       dataset_name == "Opera Phenix",
       "20x",
       magnification
     ),
     dataset_label = sprintf(
-      "<b><i>%s</i></b><br><b>Microscope</b> %s<br><b>Magnification</b> %s",
+      paste0(
+        "<b><i>%s</i></b><br>",
+        "<b>Microscope</b> %s<br>",
+        "<b>Magnification</b> %s"
+      ),
       dataset_name,
       microscope,
       magnification
