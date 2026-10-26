@@ -267,11 +267,3 @@ chem_screen_res <- calc_detection_metrics(chem_screen_annot_agmt, image_col = "r
 chem_screen_overall_tbl <- chem_screen_res$overall
 chem_screen_per_image_tbl <- chem_screen_res$per_image
 
-# source local configs ----------------------------------------------------
-# these are sourced after main configs and will overwrite duplicate entries if
-# present. The file local_configs.R is ignored by git and so is useful for user-
-# specific configurations such as output directories or formatting.
-
-fs::file_create("R/local_configs.R") # will not overwrite
-
-source("R/local_configs.R")
