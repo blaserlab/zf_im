@@ -69,20 +69,6 @@ update_geom_defaults("segment", list(linewidth = 0.4))
 update_geom_defaults("boxplot", list(linewidth = 0.4, outlier.size = 0.9))
 update_geom_defaults("text", list(size = 3.0))
 
-# conflicts ---------------------------------------------------------------
-# resolve conflicting function names here
-
-conflict_prefer("filter", "dplyr")
-conflict_prefer("lag", "dplyr")
-conflict_prefer("select", "dplyr")
-conflict_prefer("rename", "dplyr")
-conflict_prefer("filter", "dplyr")
-conflict_prefer("count", "dplyr")
-conflict_prefer("setdiff", "base")
-conflict_prefer("intersect", "base")
-conflict_prefer("first", "dplyr")
-conflict_prefer("slice", "dplyr")
-conflict_prefer("path", "fs")
 
 # analysis configurations -------------------------------------------------
 # use this section to set graphical themes, color palettes, etc.

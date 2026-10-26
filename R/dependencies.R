@@ -1,14 +1,12 @@
-# package installation ----------------------------------------------------
+# package loading ----------------------------------------------------
 
 suppressPackageStartupMessages(library("conflicted"))
 suppressPackageStartupMessages(library("blaseRtools"))
-suppressPackageStartupMessages(library("blaseRtemplates"))
 suppressPackageStartupMessages(library("blaseRdata"))
 suppressPackageStartupMessages(library("tidyverse"))
 suppressPackageStartupMessages(library("monocle3"))
 suppressPackageStartupMessages(library("circlize"))
 suppressPackageStartupMessages(library("ComplexHeatmap"))
-suppressPackageStartupMessages(library("lazyData"))
 suppressPackageStartupMessages(library("cowplot"))
 suppressPackageStartupMessages(library("RColorBrewer"))
 suppressPackageStartupMessages(library("ggrepel"))
@@ -17,14 +15,33 @@ suppressPackageStartupMessages(library("ggtext"))
 suppressPackageStartupMessages(library("fs"))
 suppressPackageStartupMessages(library("gt"))
 suppressPackageStartupMessages(library("patchwork"))
+suppressPackageStartupMessages(library("projectData"))
 
-# load and attach packages ------------------------------------------------
+# conflicts ---------------------------------------------------------------
+# resolve conflicting function names here
 
-library("blaseRtemplates")
-library("blaseRtools")
-library("conflicted")
-library("tidyverse")
-library("gert")
+conflict_prefer("filter", "dplyr")
+conflict_prefer("lag", "dplyr")
+conflict_prefer("select", "dplyr")
+conflict_prefer("rename", "dplyr")
+conflict_prefer("filter", "dplyr")
+conflict_prefer("count", "dplyr")
+conflict_prefer("setdiff", "base")
+conflict_prefer("intersect", "base")
+conflict_prefer("first", "dplyr")
+conflict_prefer("slice", "dplyr")
+conflict_prefer("path", "fs")
 
-# load, install, and/or update the project data -----------------------------
-project_data("~/network/X/Labs/Blaser/share/resources/datapkg/zfcht_ai_imaging_datapkg")
+
+# install the data package -----------------------------
+# blaseRtemplates::install_one_package("~/network/X/Labs/Blaser/share/resources/datapkg/zfcht_ai_imaging_datapkg/zfcht.cellcounter.datapkg_0.0.0.9040.tar.gz")
+
+# get the latest cached version -----------------------
+blaseRtemplates::install_one_package("zfcht.cellcounter.datapkg")
+
+# alternatively install with ----------------------------
+# pak::pak("<path/to/tarball>")
+
+# attach data to your session -------------------------
+data_attach("zfcht.cellcounter.datapkg")
+
