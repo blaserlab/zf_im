@@ -55,12 +55,6 @@ margin_spacer_right <- function(x) {
   }
 }
 
-## for fig 1
-gen_ds_patch_theme <- theme(
-    axis.text.x = element_text(size = 5.5, angle = -45, hjust = 0, vjust = 1),
-    legend.position = "none",
-    )
-
 options(Biostrings.coloring = F)
 
 update_geom_defaults("point", list(size = 1.3, stroke = 0.25))
@@ -108,17 +102,6 @@ method_label_map <- c(
   "combined" = "Combined"
 )
 
-long_method_label_map <- c(
-  "stardist"    = "StarDist",
-  "micro_sam"   = "microSAM",
-  "combined"  = "Custom (Combined)",
-  "keyence"     = "In-Lab (Keyence Only)",
-  "chem_screen" = "In-Lab (Chem-Screen Only)",
-  "cellpose_sam"= "Cellpose-SAM",
-  "interhuman" = "Human\nagreement",
-  "uw"      = "Cross Genotype (Alt Micrscope, Reporter)"
-)
-
 short_dataset_map <- c(
   "keyence"     = "Keyence",
   "chem_screen" = "Opera Phenix",
@@ -130,13 +113,6 @@ inst_label_map <- c(
   "recop" = "Cellpose",
   "cc"    = "CC",
   "fps"   = "Watershed"
-)
-inst_levels <- c("recop", "cc", "fps")
-
-inst_pattern_map <- c(
-  "cc"    = "stripe",
-  "recop" = "crosshatch",
-  "fps"   = "none"
 )
 
 metric_hash <- c(
@@ -163,12 +139,6 @@ variant_label_map = c(
   patchwise = "CHT + Patch",
   own_method = "U-Net Based"
 )
-variant_shape_map <- c(
-  patchwise = 15,  # square
-  full_img = 16,   # filled circle
-  cht = 17         # filled triangle
-)
-
 variant_color_map <- c(
   interhuman = "grey55",
   no_scale   = "#1B9E77",
@@ -204,19 +174,6 @@ loss_fxn_map <- c(
   'dice_bce' = 'Dice+BCE'
 )
 
-## current hash for which generalist models were trained on what dataset
-gen_model_train_set <- list(
-  chem_screen = c("chem_screen"),
-  keyence     = c("keyence"),
-  micro_sam   = c("ctc","tissuenet","deepbacs",
-                  "plantseg","neurips","dsb", "cellpose",
-                  "omnipose","orgasegment","livecell","embedseg"),
-  cellpose_sam = c("tissuenet","deepbacs",
-                   "neurips","dsb","cellpose",
-                   "omnipose","livecell"),
-  stardist    = c("dsb")
-)
-
 ## runs everytime -- gets our best models per group
 best_json_path_per_dataset <- own_hspc_validation_all |>
   filter(inst_seg_type == "fps") |>
@@ -247,76 +204,14 @@ best_current_own_runs <- own_hspc_validation_all |>
   )
 
 ## unique roots
-uniq_val_rts <- unique(full_img_ns_met_df$root_name)
-k_val_roots <- uniq_val_rts[grepl("^runx_mcherry", uniq_val_rts)]
-cs_val_roots <-  uniq_val_rts[!grepl("^runx_mcherry", uniq_val_rts)]
+val_roots <- unique(full_img_ns_met_df$root_name)
+k_val_roots <- val_roots[grepl("^runx_mcherry", val_roots)]
+cs_val_roots <- val_roots[!grepl("^runx_mcherry", val_roots)]
+rm(val_roots)
 
 ## color hash for gen ds comparision
 ## gen_ds_pal and gen_ds_membership are provided by zfcht.cellcounter.datapkg
 ## (see inst/data-raw/gen_ds_colors.R in that package for their source)
-
-## for interhuman results !!
-safe_div <- function(num, den) {
-  ifelse(den == 0, NA_real_, num / den)
-}
-
-calc_detection_metrics <- function(df, image_col = "image_id") {
-  stopifnot(is.data.frame(df))
-
-  req <- c(image_col, "tp", "fp", "fn")
-  missing <- setdiff(req, names(df))
-  if (length(missing) > 0) {
-    stop("calc_detection_metrics: missing columns: ", paste(missing, collapse = ", "))
-  }
-
-  image_sym <- rlang::sym(image_col)
-
-  per_image <- df %>%
-    group_by(!!image_sym) %>%
-    summarise(
-      tp = sum(.data$tp, na.rm = TRUE),
-      fp = sum(.data$fp, na.rm = TRUE),
-      fn = sum(.data$fn, na.rm = TRUE),
-      .groups = "drop"
-    ) %>%
-    mutate(
-      precision = safe_div(.data$tp, .data$tp + .data$fp),
-      recall    = safe_div(.data$tp, .data$tp + .data$fn),
-      f1        = safe_div(2 * .data$precision * .data$recall,
-                           .data$precision + .data$recall)
-    )
-
-  overall <- per_image %>%
-    summarise(
-      n_images = n(),
-      tp = sum(.data$tp, na.rm = TRUE),
-      fp = sum(.data$fp, na.rm = TRUE),
-      fn = sum(.data$fn, na.rm = TRUE),
-
-      mean_overall_precision = safe_div(.data$tp, .data$tp + .data$fp),
-      mean_overall_recall    = safe_div(.data$tp, .data$tp + .data$fn),
-      mean_overall_f1        = safe_div(
-        2 * .data$mean_overall_precision * .data$mean_overall_recall,
-        .data$mean_overall_precision + .data$mean_overall_recall
-      ),
-
-      mean_perimg_precision = mean(.data$precision, na.rm = TRUE),
-      mean_perimg_recall    = mean(.data$recall,    na.rm = TRUE),
-      mean_perimg_f1        = mean(.data$f1,        na.rm = TRUE)
-    )
-
-  list(per_image = per_image, overall = overall)
-}
-
-## KEYENCE IMAGES
-keyence_res <- calc_detection_metrics(keyence_annot_agmt, image_col = "root_name")
-keyence_overall_tbl <- keyence_res$overall
-keyence_per_image_tbl <- keyence_res$per_image
-
-## CHEM SCREEN IMAGES
-chem_screen_res <- calc_detection_metrics(chem_screen_annot_agmt, image_col = "root_name")
-chem_screen_overall_tbl <- chem_screen_res$overall
-chem_screen_per_image_tbl <- chem_screen_res$per_image
 
 ## objects shared across >1 staging script (see R/global_objects.R header)
 source(here::here("R", "global_objects.R"))
