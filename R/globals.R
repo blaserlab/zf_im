@@ -250,9 +250,8 @@ k_val_roots <- uniq_val_rts[grepl("^runx_mcherry", uniq_val_rts)]
 cs_val_roots <-  uniq_val_rts[!grepl("^runx_mcherry", uniq_val_rts)]
 
 ## color hash for gen ds comparision
-## need to add to package
-load("R/stats/intermed_files/gen_ds_pal.Rda")
-load("R/stats/intermed_files/gen_ds_membership.Rda")
+## gen_ds_pal and gen_ds_membership are provided by zfcht.cellcounter.datapkg
+## (see inst/data-raw/gen_ds_colors.R in that package for their source)
 
 ## for interhuman results !!
 ## KEYENCE IMAGES
