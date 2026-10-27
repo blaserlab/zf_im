@@ -1,3 +1,5 @@
+# bwb reviewed
+
 normalize_latency_strategy <- function(x) {
   x_chr <- as.character(x)
   x_norm <- tolower(trimws(x_chr))

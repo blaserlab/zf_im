@@ -1,9 +1,9 @@
+# bwb reviewed
+
 filtered_metrics <- own_hspc_metrics_all |>
-  dplyr::filter(
-    learning_rate == 0.0005,
-    aug_type == "original",
-    rgb_to_grey == "pick_red"
-  )
+  dplyr::filter(learning_rate == 0.0005,
+                aug_type == "original",
+                rgb_to_grey == "pick_red")
 
 best_runs <- filtered_metrics |>
   dplyr::group_by(
@@ -16,10 +16,8 @@ best_runs <- filtered_metrics |>
     rgb_to_grey,
     best_json_path
   ) |>
-  dplyr::summarise(
-    max_test_dc = max(test_dc, na.rm = TRUE),
-    .groups = "drop"
-  ) |>
+  dplyr::summarise(max_test_dc = max(test_dc, na.rm = TRUE),
+                   .groups = "drop") |>
   dplyr::group_by(dataset, loss_function) |>
   dplyr::slice_max(max_test_dc, n = 1, with_ties = FALSE) |>
   dplyr::ungroup()
@@ -36,9 +34,7 @@ loss_label_map <- setNames(
 )
 
 loss_fxn_dice_comp <- filtered_metrics |>
-  mutate(
-    dataset = factor(dataset, levels = c("keyence", "chem_screen", "combined"))
-  ) |>
+  mutate(dataset = factor(dataset, levels = c("keyence", "chem_screen", "combined"))) |>
   dplyr::semi_join(
     best_runs,
     by = c(
@@ -53,14 +49,15 @@ loss_fxn_dice_comp <- filtered_metrics |>
     )
   ) |>
   ggplot(aes(x = epochs_list, y = test_dc, color = loss_function)) +
-  scale_color_manual(
-    values = loss_color_map,
-    labels = loss_label_map
-  ) +
+  scale_color_manual(values = loss_color_map, labels = loss_label_map) +
   ggplot2::geom_line() +
-  ggplot2::facet_wrap(~ dataset, scales = "free_x", labeller = as_labeller(short_dataset_map)) +
+  ggplot2::facet_wrap( ~ dataset,
+                       scales = "free_x",
+                       labeller = as_labeller(short_dataset_map)) +
   labs(x = "Epoch", y = "Test DICE", color = "Loss Fxn") +
-  guides(color = guide_legend(override.aes = list(linetype = 0, linewidth = 0))) +
+  guides(color = guide_legend(override.aes = list(
+    linetype = 0, linewidth = 0
+  ))) +
   theme(
     strip.text = element_text(size = 6),
     legend.position    = "top",

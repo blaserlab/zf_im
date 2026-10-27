@@ -1,3 +1,5 @@
+# bwb reviweed
+
 diam_color_map <- c(
   "Original\nScale" = "#4C78A8",
   "Resized to\n15-px Diam" = "#59A14F"

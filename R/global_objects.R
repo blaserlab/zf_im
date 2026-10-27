@@ -293,3 +293,56 @@ ms_sam_res <- summarise_and_get_best_run_df(
 )
 
 ms_summary <- ms_sam_res$summary_df
+
+# ---- used by gpu_combined_cost_barplot.R's hspc_cost_summary ----
+
+rt_summary_gen_swp <- gen_comp_pw_full_img_rt_df |>
+  dplyr::group_by(method, variant, dataset) |>
+  dplyr::summarise(
+    total_epoch_seconds = sum(epoch_seconds, na.rm = TRUE),
+    gpu_gb_seconds = sum(gpu_vram_peak_gb * epoch_seconds, na.rm = TRUE),
+    gpu_gb_hours = gpu_gb_seconds / 3600,
+    mean_gpu_vram_gb_weighted = gpu_gb_seconds / total_epoch_seconds,
+    mean_train_param = mean(trainable_parameters, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+met_summary_gen_swp <- gen_comp_pw_full_img_met_df |>
+  dplyr::filter(method != "interhuman") |>
+  dplyr::group_by(method, variant, dataset) |>
+  dplyr::summarise(
+    mean_f1 = mean(f1, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    rt_summary_gen_swp,
+    by = c("method", "variant", "dataset")
+  )
+
+best_own_model_rt <- own_hspc_runtime_all |>
+  dplyr::filter(best_json_path %in% best_json_path_per_dataset) |>
+  dplyr::mutate(method = "own_method") |>
+  dplyr::group_by(method, variant, dataset) |>
+  dplyr::summarise(
+    total_epoch_seconds = sum(epoch_seconds, na.rm = TRUE),
+    gpu_gb_seconds = sum(gpu_vram_peak_gb * epoch_seconds, na.rm = TRUE),
+    gpu_gb_hours = gpu_gb_seconds / 3600,
+    mean_gpu_vram_gb_weighted = gpu_gb_seconds / total_epoch_seconds,
+    mean_train_param = mean(trainable_parameters, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+own_met_summary <- best_current_own_runs |>
+  dplyr::mutate(method = "own_method") |>
+  dplyr::filter(method != "interhuman") |>
+  dplyr::group_by(method, variant, dataset) |>
+  dplyr::summarise(
+    mean_f1 = mean(f1, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    best_own_model_rt,
+    by = c("method", "variant", "dataset")
+  )
+
+rm(rt_summary_gen_swp, best_own_model_rt)

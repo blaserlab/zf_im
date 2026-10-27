@@ -190,6 +190,11 @@ method_order <- c(
 
 dataset_order = c("keyence", "chem_screen", "combined")
 
+## shared across latency_sgl_img_f1_scatter.R and gpu_combined_cost_barplot.R
+input_type_order <- c("full_img", "cht_crop", "patchwise")
+
+input_type_label_map <- c(full_img = "Full-img", cht_crop = "CHT crop", patchwise = "CHT+Patch")
+
 loss_color_map <- setNames(
   brewer.pal(4, "Dark2"),
   c("tversky", "soft_dice", "weighted_bce", "dice_bce")

@@ -1,12 +1,4 @@
 # Extract manuscript-relevant generalist-model training settings.
-#
-# This script expects an existing tibble named
-# `gen_comp_pw_full_img_training_spec` with authoritative `method`, `dataset`,
-# `variant`, and `run_config_json` columns.
-
-library(tidyverse)
-library(jsonlite)
-library(fs)
 
 read_json_safe <- function(path) {
   if (
@@ -340,12 +332,6 @@ write_generalist_training_settings <- function(
   )
 
   invisible(outputs)
-}
-
-if (exists("gen_comp_pw_full_img_training_spec", inherits = TRUE)) {
-  generalist_training_settings <- write_generalist_training_settings(
-    gen_comp_pw_full_img_training_spec
-  )
 }
 
 format_sci_pretty <- function(x) {

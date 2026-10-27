@@ -1,3 +1,5 @@
+# bwb reviewed
+
 collapse_unique <- function(x, digits = 2) {
   x <- unique(x[!is.na(x)])
 

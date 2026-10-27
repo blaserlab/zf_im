@@ -17,6 +17,8 @@ suppressPackageStartupMessages(library("gt"))
 suppressPackageStartupMessages(library("patchwork"))
 suppressPackageStartupMessages(library("projectData"))
 suppressPackageStartupMessages(library("SummarizedHeatmap"))
+suppressPackageStartupMessages(library("dr4pl"))
+suppressPackageStartupMessages(library("jsonlite"))
 
 
 # conflicts ---------------------------------------------------------------

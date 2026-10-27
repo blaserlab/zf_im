@@ -1,3 +1,5 @@
+# bwb reviewed
+
 # ---------------- helpers ----------------
 add_missing_cols <- function(df, cols) {
   missing <- setdiff(cols, names(df))
