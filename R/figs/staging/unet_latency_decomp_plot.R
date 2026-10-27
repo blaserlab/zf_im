@@ -119,3 +119,5 @@ unet_latency_decomp_plot <- make_unet_latency_decomposition_plot(
 ) + theme_x30
 
 unet_latency_decomp_plot
+
+rm(make_unet_latency_decomposition_plot, latency_f1_component_df)

@@ -77,3 +77,5 @@ gt_sup_ds_character_table <- make_dataset_split_gt_table_from_data(
   show_metadata_columns =
     dataset_characterization_df$combined$show_metadata_columns
 )
+
+rm(make_dataset_split_gt_table_from_data, combined_table_data)

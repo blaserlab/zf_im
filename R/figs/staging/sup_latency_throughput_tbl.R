@@ -430,10 +430,8 @@ own_method_latency_sgl_img <- own_method_latency_df |>
       input_scope == "prep"
   )
 
-best_gen_sgl_img_latency_df <- gen_latency_throughput_dervied_obj |>
-  filter(comparison_dir == "main") |>
-  group_by(strategy, dataset_name, input_scope) |>
-  slice_min(ms_per_full_img_equiv, n=1)
+# best_gen_sgl_img_latency_df is also used by latency_sgl_img_f1_scatter.R,
+# so it is defined once in R/global_objects.R.
 
 lat_shared_cols <- intersect(names(own_method_latency_sgl_img), names(best_gen_sgl_img_latency_df))
 
@@ -442,21 +440,8 @@ latency_sgl_img_comb <- dplyr::bind_rows(
   best_gen_sgl_img_latency_df |> dplyr::select(dplyr::all_of(lat_shared_cols))
 )
 
-## batch_size - 16 were ran with only allowing for one root at time
-best_own_method_throughput <- own_method_latency_df |>
-  dplyr::mutate(
-    input_scope = tolower(trimws(as.character(input_scope))),
-    batch_size = suppressWarnings(as.numeric(batch_size))
-  ) |>
-  group_by(strategy, dataset_name, input_scope) |>
-  slice_min(ms_per_full_img_equiv, n=1) |>
-  ungroup()
-
-best_gen_throughput_df <- gen_latency_throughput_dervied_obj |>
-  filter(comparison_dir == "throughput") |>
-  group_by(strategy, dataset_name, input_scope) |>
-  slice_min(ms_per_full_img_equiv, n=1) |>
-  ungroup()
+# best_own_method_throughput and best_gen_throughput_df are also used by
+# latency_sgl_img_f1_scatter.R, so they are defined once in R/global_objects.R.
 
 tp_shared_cols <- intersect(names(best_own_method_throughput), names(best_gen_throughput_df))
 

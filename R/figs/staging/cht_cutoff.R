@@ -1,3 +1,6 @@
+# bwb reviewed.
+# removed globals
+
 CHOSEN_CUTOFF <- 2048
 
 cs_sum <- own_dbs_image_simplemetrics_df |>
@@ -151,4 +154,13 @@ cht_cutoff <- ggplot2::ggplot(
   ) +
   theme_x30
 
-
+# NOTE: CHOSEN_CUTOFF is deliberately not removed here. It is used inside
+# geom_vline(xintercept = CHOSEN_CUTOFF, ...) above, which is fine on its own
+# (xintercept is evaluated eagerly), but own_db_hw_scatter.R references it
+# inside aes() (lazy tidy evaluation) and the two scripts are sourced into the
+# same environment in sup_cht_train.R -- removing CHOSEN_CUTOFF here would
+# break own_db_hw_scatter's plot when it is later rendered/saved.
+rm(
+  cs_sum, cutoff_percentile_df, chosen_cutoff,
+  cutoff_color_map, line_type_map, plot_df, percentile_label_df
+)

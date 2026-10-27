@@ -108,3 +108,5 @@ chem_screen_exclude_reason_gt <- cs_exclude_reason_tbl |>
 
 
 chem_screen_exclude_reason_gt
+
+rm(qc_retention_table_df, qc_df_grouped, cs_exclude_reason_tbl)

@@ -187,3 +187,10 @@ cellpose_param_gt <- cellpose_tested_values_clean |>
     column_labels.font.weight = "bold",
     table.width = pct(100)
   )
+
+rm(
+  collapse_unique, collapse_unique_with_best, summarise_tested_values,
+  stardist_tested_values, stardist_tested_values_clean,
+  cellpose_tested_values, cellpose_tested_values_clean,
+  microsam_tested_values, microsam_tested_values_clean
+)

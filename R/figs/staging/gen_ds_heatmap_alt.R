@@ -445,3 +445,19 @@ gen_ds_vertical_legend <- cowplot::plot_grid(
   axis = "lr",
   rel_heights = c(1, 2)
 )
+
+rm(
+  embed_map, embed_cos_max_rn, embed_cos_max_mat, cos_long, long_grouped,
+  dataset_means, dataset_mat, membership_vec, membership_levels_wanted, ord, hc,
+  relabel_chem_screen, gen_ds_row_levels, gen_ds_col_levels, gen_ds_y_limits,
+  gen_ds_y_scale_labeled, gen_ds_y_scale_unlabeled, gen_ds_bg_fg_integrated_df,
+  gen_ds_cellwise_integrated_df, gen_ds_patch_theme, make_gen_ds_flipped_boxplot,
+  gen_ds_bg_fg_flipped, gen_ds_area_px_flipped, gen_ds_roi_vs_bg_z_flipped,
+  gen_ds_heatmap_tile_df, gen_ds_heatmap_tile_plot, gen_ds_hclust_segments,
+  gen_ds_column_dend_segments, gen_ds_column_dend_plot, gen_ds_column_membership_df,
+  gen_ds_column_membership_plot, gen_ds_heatmap_metrics_widths,
+  gen_ds_column_dend_row_gg, gen_ds_column_membership_row_gg, gen_ds_heatmap_gg,
+  membership_label_map, membership_levels_present, heatmap_legend_df,
+  heatmap_scale_legend_plot, heatmap_scale_legend, membership_legend_df,
+  membership_legend_plot, membership_legend, rel_heights, gen_ds_vertical_legend
+)

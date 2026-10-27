@@ -1,3 +1,6 @@
+# brad approved
+# cleaned globals
+
 dataset_source_cols <- c(
   "chem_screen" = "#B8860B",
   "keyence" = "#E41A1C"
@@ -155,3 +158,5 @@ count_cor_scatter <- make_count_correlation_plot(
   other_shape_map,
   other_fill_map
 )
+
+rm(dataset_source_cols, make_count_correlation_plot)

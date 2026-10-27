@@ -667,6 +667,9 @@ inference_latency_f1_scatter_plot <- make_latency_f1_scatter(
   label_points = FALSE
 )
 
+# inference_throughput_f1_scatter_plot (below) is not consumed by any other
+# staging/composition script as of this writing -- candidate for removal,
+# pending confirmation it isn't needed for standalone/interactive use.
 inference_throughput_sing_img_f1_obj <- build_latency_f1_workflow_data(
   own_method_latency_df = best_own_method_throughput,
   gen_sgl_img_latency_df = best_gen_throughput_df,

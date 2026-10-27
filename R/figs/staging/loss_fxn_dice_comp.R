@@ -72,3 +72,5 @@ loss_fxn_dice_comp <- filtered_metrics |>
   ) +
   theme_x30
 
+rm(filtered_metrics, best_runs, loss_label_map)
+

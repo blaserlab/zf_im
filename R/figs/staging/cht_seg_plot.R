@@ -1,3 +1,6 @@
+# bwb approved
+# cleaned globals
+
 plot_cht_results_multi <- function(
     data_obj,
     metric_lab_map = c(
@@ -118,4 +121,6 @@ plot_cht_results_multi <- function(
 cht_seg_plot <- plot_cht_results_multi(
   chosen_cht_model_val_data
 )
+
+rm(plot_cht_results_multi)
 

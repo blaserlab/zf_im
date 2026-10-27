@@ -18,3 +18,5 @@ look_at_two <- none_start_uw_ablation_plot$data |>
 
 mean(look_at_two$f1)
 mean(look_at_twelve$f1)
+
+rm(uw_none_df, look_at_twelve, look_at_two)

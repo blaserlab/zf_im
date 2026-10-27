@@ -64,6 +64,9 @@ met_summary <- met_summary |>
                 delta_f1    = mean_f1 - baseline_f1) |>
   dplyr::ungroup()
 
+# train_cost_f1 and variant_legend (below) are not consumed by any other
+# staging/composition script as of this writing -- candidates for removal,
+# pending confirmation they aren't needed for standalone/interactive use.
 train_cost_f1 <- ggplot(
   met_summary,
   aes(

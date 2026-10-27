@@ -116,3 +116,8 @@ inst_goal_diam_plot <- ggplot2::ggplot() +
   )
 
 inst_goal_diam_plot
+
+rm(
+  diam_color_map, diam_set, nodiam_set, match_cols, diam_param_set,
+  nodiam_set_matched, plot_df, mean_df, pd, pj
+)

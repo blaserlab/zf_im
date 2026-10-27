@@ -146,3 +146,5 @@ own_hspc_boxplot <- make_f1_boxplot(
   short_dataset_map = short_dataset_map,
   source_order = source_order
 )
+
+rm(source_order, prepare_interhuman_pipeline_data, make_f1_boxplot, pple_data)

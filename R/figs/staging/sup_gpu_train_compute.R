@@ -593,3 +593,12 @@ runtime_component_summary_gt <- build_training_compute_gt(
 )
 
 runtime_component_summary_gt
+
+rm(
+  add_missing_cols, first_non_missing, num_first_non_missing, mean_or_na,
+  max_or_na, sum_or_na, sum_product_or_na, pretty_method, pretty_dataset,
+  pretty_input_scope, pretty_gpu_class, pretty_cht_group_header,
+  pretty_cht_input_scope, build_training_compute_summary,
+  build_training_compute_table_data, build_training_compute_gt,
+  runtime_component_summary_numeric, runtime_component_summary_table_df
+)
