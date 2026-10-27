@@ -1,7 +1,7 @@
 ## source dependencies if have not also
 # not default cuz slow
 source(here::here("R", "dependencies.R"))
-source(here::here("R", "configs.R"))
+source(here::here("R", "globals.R"))
 source(here::here("R", "figs", "helper_fxns", "source_gt_helper.R"))
 source(here::here("R", "figs", "helper_fxns", "mysave.R"))
 

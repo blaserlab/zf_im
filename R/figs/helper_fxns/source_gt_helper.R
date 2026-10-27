@@ -1,5 +1,3 @@
-source(here::here("R", "configs.R"))
-
 save_table_outputs <- function(
     gt_table,
     stem,
@@ -38,7 +36,7 @@ save_table_outputs <- function(
 
   if (!exists("tables_out", inherits = TRUE)) {
     stop(
-      "`tables_out` must be defined in configs.R.",
+      "`tables_out` must be defined in R/local_configs.R.",
       call. = FALSE
     )
   }
