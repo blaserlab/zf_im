@@ -74,7 +74,6 @@ update_geom_defaults("text", list(size = 3.0))
 # use this section to set graphical themes, color palettes, etc.
 
 source(here::here("R", "stats", "functions", "interhuman_agree_sum.R"))
-source(here::here("R", "stats", "functions", "save_named_figs.R"))
 
 method_color_map <- c(
   "stardist"     = "#009E73",
