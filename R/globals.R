@@ -73,8 +73,6 @@ update_geom_defaults("text", list(size = 3.0))
 # analysis configurations -------------------------------------------------
 # use this section to set graphical themes, color palettes, etc.
 
-source(here::here("R", "stats", "functions", "interhuman_agree_sum.R"))
-
 method_color_map <- c(
   "stardist"     = "#009E73",
   "stardist_noscale" = "#99D8C7",
@@ -258,6 +256,58 @@ cs_val_roots <-  uniq_val_rts[!grepl("^runx_mcherry", uniq_val_rts)]
 ## (see inst/data-raw/gen_ds_colors.R in that package for their source)
 
 ## for interhuman results !!
+safe_div <- function(num, den) {
+  ifelse(den == 0, NA_real_, num / den)
+}
+
+calc_detection_metrics <- function(df, image_col = "image_id") {
+  stopifnot(is.data.frame(df))
+
+  req <- c(image_col, "tp", "fp", "fn")
+  missing <- setdiff(req, names(df))
+  if (length(missing) > 0) {
+    stop("calc_detection_metrics: missing columns: ", paste(missing, collapse = ", "))
+  }
+
+  image_sym <- rlang::sym(image_col)
+
+  per_image <- df %>%
+    group_by(!!image_sym) %>%
+    summarise(
+      tp = sum(.data$tp, na.rm = TRUE),
+      fp = sum(.data$fp, na.rm = TRUE),
+      fn = sum(.data$fn, na.rm = TRUE),
+      .groups = "drop"
+    ) %>%
+    mutate(
+      precision = safe_div(.data$tp, .data$tp + .data$fp),
+      recall    = safe_div(.data$tp, .data$tp + .data$fn),
+      f1        = safe_div(2 * .data$precision * .data$recall,
+                           .data$precision + .data$recall)
+    )
+
+  overall <- per_image %>%
+    summarise(
+      n_images = n(),
+      tp = sum(.data$tp, na.rm = TRUE),
+      fp = sum(.data$fp, na.rm = TRUE),
+      fn = sum(.data$fn, na.rm = TRUE),
+
+      mean_overall_precision = safe_div(.data$tp, .data$tp + .data$fp),
+      mean_overall_recall    = safe_div(.data$tp, .data$tp + .data$fn),
+      mean_overall_f1        = safe_div(
+        2 * .data$mean_overall_precision * .data$mean_overall_recall,
+        .data$mean_overall_precision + .data$mean_overall_recall
+      ),
+
+      mean_perimg_precision = mean(.data$precision, na.rm = TRUE),
+      mean_perimg_recall    = mean(.data$recall,    na.rm = TRUE),
+      mean_perimg_f1        = mean(.data$f1,        na.rm = TRUE)
+    )
+
+  list(per_image = per_image, overall = overall)
+}
+
 ## KEYENCE IMAGES
 keyence_res <- calc_detection_metrics(keyence_annot_agmt, image_col = "root_name")
 keyence_overall_tbl <- keyence_res$overall

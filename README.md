@@ -154,12 +154,11 @@ source("R/figs/figs_composition/fig_3_panel.R")
 source("R/figs/tables_composition/sup_table_1.R")
 ```
 
-To change a figure or table, follow the `comp` script to the staging script(s) it sources. Shared manuscript appearance—fonts, palette, labels, method ordering, and related settings—belongs in `R/configs.R`; reusable export behavior belongs in `R/figs/helper_fxns/` or `R/stats/functions/`.
+To change a figure or table, follow the `comp` script to the staging script(s) it sources. Shared manuscript appearance—fonts, palette, labels, method ordering, and related settings—belongs in `R/configs.R`; reusable export behavior belongs in `R/figs/helper_fxns/`.
 
 ## Scope
 
 -   `staging_retired/` is not part of the current manuscript.
 -   `poster/` and `thesis_composition/` produce alternate presentation layouts and are not the manuscript source of truth.
 -   The root training-setting CSV files document model configurations used in the reporting workflow; they are not raw image data.
--   Generated PDFs, PNGs, local configuration, and general `.rda` outputs are ignored by Git. The small `.Rda` objects already tracked in `R/stats/intermed_files/` support consistent dataset ordering and colors.
--   Several scripts in `R/stats/annotations/` preserve lab-specific filesystem paths. They document upstream analysis steps but are not in the manuscript build.
+-   Generated PDFs, PNGs, local configuration, and general `.rda` outputs are ignored by Git. Dataset ordering and color objects (formerly small `.Rda` files in `R/stats/intermed_files/`) now live in and are reproducible from the companion data package.
