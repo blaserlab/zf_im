@@ -1,5 +1,4 @@
-# bwb approved
-# cleaned globals
+# bwb reviewed
 
 plot_cht_results_multi <- function(
     data_obj,

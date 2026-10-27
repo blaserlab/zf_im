@@ -1,3 +1,5 @@
+# bwb reviewed
+
 source(here::here("R", "figs", "helper_fxns", "source_per_img_metric_plotter.R"))
 
 method_order_simple <- c(

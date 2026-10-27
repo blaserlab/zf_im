@@ -1,5 +1,4 @@
 # bwb reviewed.
-# removed globals
 
 CHOSEN_CUTOFF <- 2048
 

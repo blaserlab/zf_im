@@ -267,3 +267,8 @@ chem_screen_per_image_tbl <- chem_screen_res$per_image
 ## objects shared across >1 staging script (see R/global_objects.R header)
 source(here::here("R", "global_objects.R"))
 
+## source local configs
+
+if (fs::file_exists(here::here("R", "local_configs.R"))) {
+  source(here::here("R", "local_configs.R"))
+}

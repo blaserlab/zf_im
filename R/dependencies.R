@@ -16,6 +16,8 @@ suppressPackageStartupMessages(library("fs"))
 suppressPackageStartupMessages(library("gt"))
 suppressPackageStartupMessages(library("patchwork"))
 suppressPackageStartupMessages(library("projectData"))
+suppressPackageStartupMessages(library("SummarizedHeatmap"))
+
 
 # conflicts ---------------------------------------------------------------
 # resolve conflicting function names here

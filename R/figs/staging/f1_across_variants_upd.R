@@ -1,13 +1,14 @@
-# `plot_metrics_tbl` (built from gen_comp_pw_full_img_met_df / full_img_ns_met_df /
-# best_current_own_runs) used to be assembled here to feed an earlier version of
-# this plot (`f1_across_variants`, since superseded by `f1_across_variants_upd`
-# below and removed). It is still needed by R/figs/staging/latency_sgl_img_f1_scatter.R,
-# so its producing code now lives in R/global_objects.R as a shared object.
+# bwb reviwed
+
+# `plot_metrics_tbl` is a shared object, built once in R/global_objects.R
+# (also consumed by R/figs/staging/latency_sgl_img_f1_scatter.R). This
+# function filters out `exclude_variants` and adds synthetic "combined"
+# rows for interhuman agreement (the only method without native
+# dataset == "combined" rows upstream) rather than rebuilding the table
+# from its source data frames.
 
 make_f1_across_variants_readable_compressed <- function(
-    gen_comp_pw_full_img_met_df,
-    full_img_ns_met_df,
-    best_current_own_runs,
+    plot_metrics_tbl,
     variants,
     method_order,
     dataset_order,
@@ -42,56 +43,15 @@ make_f1_across_variants_readable_compressed <- function(
 
   variants_plot <- setdiff(variants, exclude_variants)
 
-  variant_metrics_tbl_noscale <- full_img_ns_met_df |>
-    dplyr::mutate(variant = "no_scale") |>
-    dplyr::filter(
-      variant %in% variants_plot,
-      method != "interhuman"
-    ) |>
-    dplyr::mutate(plot_variant = variant)
-
-  variant_metrics_tbl_scale <- gen_comp_pw_full_img_met_df |>
-    dplyr::filter(
-      variant %in% variants_plot,
-      method != "interhuman"
-    ) |>
-    dplyr::mutate(plot_variant = variant)
-
-  shared_cols <- intersect(
-    names(variant_metrics_tbl_scale),
-    names(variant_metrics_tbl_noscale)
-  )
-
-  variant_metrics_tbl <- dplyr::bind_rows(
-    variant_metrics_tbl_scale |>
-      dplyr::select(dplyr::all_of(shared_cols)),
-    variant_metrics_tbl_noscale |>
-      dplyr::select(dplyr::all_of(shared_cols))
-  )
-
-  interhuman_metrics_tbl <- gen_comp_pw_full_img_met_df |>
-    dplyr::filter(method == "interhuman") |>
-    dplyr::mutate(
-      plot_variant = "interhuman",
-      method = "interhuman"
-    )
-
-  own_method_metrics_tbl <- best_current_own_runs |>
-    dplyr::mutate(
-      plot_variant = "own_method",
-      method = "own_method"
-    )
-
-  plot_metrics_tbl <- dplyr::bind_rows(
-    interhuman_metrics_tbl,
-    own_method_metrics_tbl,
-    variant_metrics_tbl
-  ) |>
+  plot_metrics_tbl <- plot_metrics_tbl |>
     dplyr::select(file, method, dataset, plot_variant, f1) |>
     dplyr::mutate(
       method = as.character(method),
       dataset = as.character(dataset),
       plot_variant = as.character(plot_variant)
+    ) |>
+    dplyr::filter(
+      plot_variant %in% c("interhuman", "own_method", variants_plot)
     )
 
   if (include_interhuman_combined) {
@@ -345,9 +305,7 @@ make_f1_across_variants_readable_compressed <- function(
 }
 
 f1_across_variants_upd <- make_f1_across_variants_readable_compressed(
-  gen_comp_pw_full_img_met_df = gen_comp_pw_full_img_met_df,
-  full_img_ns_met_df = full_img_ns_met_df,
-  best_current_own_runs = best_current_own_runs,
+  plot_metrics_tbl = plot_metrics_tbl,
   variants = variants,
   exclude_variants = c("no_scale"),
   method_order = method_order,
