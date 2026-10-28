@@ -1,7 +1,6 @@
 make_fig_2 <- function(source_all_figs = TRUE) {
 
   ## sourcing locally
-  source_all_figs <- TRUE
   if (source_all_figs) {
     source("R/figs/staging/generalist_inference.R", local = TRUE)
     source("R/figs/staging/generalist_inf_best.R", local = TRUE)

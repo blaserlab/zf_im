@@ -158,6 +158,24 @@ gen_ds_col_annot_gg <- plotColData(
     # hjust = 1 anchors text at its right (near) edge, hugging the tiles
     # now that the axis sits on the left instead of the right
     axis.text.y = element_text(size = axis_text_fontsize, hjust = 1)
+  ) +
+  theme(
+    # plotColData()'s theme_minimal() is a complete theme, so it resets
+    # legend.text to ggplot2's default rather than inheriting legend_text_fontsize
+    # from the global theme_set() -- restore it here to match other figures
+    # (e.g. f1_across_variants_upd.R)
+    legend.direction = "horizontal",
+    legend.text = element_text(size = legend_text_fontsize),
+    legend.title = element_text(size = 9)
+  ) +
+  guides(fill = guide_legend(
+    override.aes = list(color = "black"),
+    keywidth = unit(3, "mm"),
+    keyheight = unit(3, "mm")
+  )) +
+  theme(
+    panel.background = element_rect(fill = "transparent", color = NA),
+    plot.background = element_rect(fill = "transparent", color = NA)
   )
 
 gen_ds_main_gg <- plotHeatmapMain(
@@ -177,7 +195,22 @@ gen_ds_main_gg <- plotHeatmapMain(
     # now that the axis sits on the left instead of the right
     axis.text.y = element_text(size = axis_text_fontsize, hjust = 1)
   ) +
-  theme_x30
+  theme_x30 +
+  theme(
+    # plotHeatmapMain()'s theme_minimal() is a complete theme, so it resets
+    # legend.text to ggplot2's default rather than inheriting legend_text_fontsize
+    # from the global theme_set() -- restore it here to match other figures
+    # (e.g. f1_across_variants_upd.R)
+    legend.direction = "horizontal",
+    legend.text = element_text(size = legend_text_fontsize),
+    legend.title = element_text(size = 9)
+  ) +
+  guides(fill = guide_colorbar(keyheight = unit(3, "mm"),
+                               keywidth = unit(5, "cm"))) +
+  theme(
+    panel.background = element_rect(fill = "transparent", color = NA),
+    plot.background = element_rect(fill = "transparent", color = NA)
+  )
 
 # QC metric labels, in display order, for the facet strips above each panel
 gen_ds_qc_metric_labels <- c(
@@ -203,7 +236,7 @@ gen_ds_qc_df <- bind_rows(
 # their titles floating free of the panels they belonged to
 gen_ds_qc_gg <- ggplot(gen_ds_qc_df, aes(x = value, y = dataset, fill = membership_code)) +
   geom_boxplot(
-    outlier.shape = NA, alpha = 0.5, color = "black",
+    outlier.shape = NA, alpha = 1, color = "black",
     show.legend = FALSE
   ) +
   scale_y_discrete(limits = gen_ds_row_levels, drop = FALSE) +
@@ -218,6 +251,8 @@ gen_ds_qc_gg <- ggplot(gen_ds_qc_df, aes(x = value, y = dataset, fill = membersh
     axis.text.x = element_text(size = axis_text_fontsize, angle = -30, hjust = 0, vjust = 1),
     panel.grid.major.y = element_blank(),
     panel.grid.minor = element_blank(),
+    panel.background = element_blank(),
+    plot.background = element_blank(),
     plot.margin = margin(2, 2, 2, 2)
   )
 
@@ -230,21 +265,22 @@ gen_ds_heatmap_body_gg <- patchwork::wrap_plots(
   D = free(gen_ds_qc_gg, type = "space"),
   G = patchwork::guide_area(),
   design = "
-A#G
-B#G
-CDG
+GG
+A#
+B#
+CD
 ",
-  heights = c(0.45, 0.2, 6),
-  widths = c(2.6, 3.5, 2.4),
+  heights = c(2, 0.45, 0.2, 6),
+  widths = c(2.6, 3.5),
   guides = "collect"
 )
 gen_ds_heatmap_body_gg
 
-# rm(
-#   recode_display,
-#   gen_ds_membership_levels, gen_ds_membership_labels,
-#   gen_ds_membership_levels_present, gen_ds_membership_pal, dataset_annot,
-#   dataset_annot_tbl, gen_ds_heatmap_sh, gen_ds_row_levels, gen_ds_bg_fg_df,
-#   gen_ds_cellwise_df, gen_ds_col_dend_gg, gen_ds_col_annot_gg, gen_ds_main_gg,
-#   gen_ds_qc_metric_labels, gen_ds_qc_df, gen_ds_qc_gg
-# )
+rm(
+  recode_display,
+  gen_ds_membership_levels, gen_ds_membership_labels,
+  gen_ds_membership_levels_present, gen_ds_membership_pal, dataset_annot,
+  dataset_annot_tbl, gen_ds_heatmap_sh, gen_ds_row_levels, gen_ds_bg_fg_df,
+  gen_ds_cellwise_df, gen_ds_col_dend_gg, gen_ds_col_annot_gg, gen_ds_main_gg,
+  gen_ds_qc_metric_labels, gen_ds_qc_df, gen_ds_qc_gg
+)
