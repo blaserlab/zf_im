@@ -11,8 +11,6 @@ make_count_correlation_plot <- function(
     k_val_roots,
     cs_val_roots,
     short_dataset_map,
-    shape_map_in,
-    fill_map_in,
     include_ci = F
 ) {
   ih_df <- full_img_ns_met_df |>
@@ -153,9 +151,7 @@ count_cor_scatter <- make_count_correlation_plot(
   full_pipeline_validation_inst_metrics,
   k_val_roots,
   cs_val_roots,
-  short_dataset_map,
-  other_shape_map,
-  other_fill_map
+  short_dataset_map
 )
 
 rm(dataset_source_cols, make_count_correlation_plot)

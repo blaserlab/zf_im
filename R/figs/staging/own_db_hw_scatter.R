@@ -2,7 +2,7 @@
 
 # scatter plot of HW of own datasets #### -----------------------
 
-CHOSEN_CUTOFF <- 2048
+# CHOSEN_CUTOFF is defined once in R/globals.R (shared with cht_cutoff.R).
 
 filter_image_df <- own_dbs_image_simplemetrics_df |>
   filter(seg_and_json == TRUE) |>
@@ -91,11 +91,5 @@ own_db_hw_scatter <- filter_image_df |>
     size = 3.0
   )
 
-# NOTE: CHOSEN_CUTOFF is deliberately not removed here. It is referenced
-# inside aes() (geom_segment() calls above, inherit.aes = FALSE), so ggplot's
-# lazy tidy evaluation only resolves it when the plot is actually drawn/saved
-# -- removing it immediately after construction raises "object 'CHOSEN_CUTOFF'
-# not found" at render time. It is also redefined by cht_cutoff.R when the two
-# are sourced together (see sup_cht_train.R), so leaving it bound is harmless.
 rm(filter_image_df, key_label)
 

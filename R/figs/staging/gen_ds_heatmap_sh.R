@@ -15,51 +15,18 @@
 
 ## 1. dataset x dataset mean pairwise cosine similarity ----------------------
 
-embed_map <- embed_raw |>
-  # separate_wider_delim() is a large speedup over separate() at this scale
-  # (both do the same split; separate() just builds it on a slower regex path)
-  separate_wider_delim(
-    key,
-    delim    = ":",
-    names    = c("dataset", "subdataset"),
-    too_few  = "align_start",
-    too_many = "merge"
-  ) |>
-  mutate(across(c(dataset, subdataset), ~ na_if(.x, ""))) |>
-  select(dataset, path)
-
-embed_sim_mat <- embed_cos_max |>
-  column_to_rownames("path") |>
-  as.matrix()
-
-# aggregate dataset x dataset mean similarity directly from the matrix,
-# rather than reshaping it to a long (23M-row, one per path-pair) table and
-# joining/summarising that -- same result, ~300x faster. rowsum() sums rows
-# within each dataset group; doing that once on the matrix and once on its
-# transpose sums both dimensions into per-dataset-pair blocks, and dividing
-# each axis by its group size turns those block sums into block means.
-embed_dataset <- embed_map$dataset[match(rownames(embed_sim_mat), embed_map$path)]
-dataset_n <- table(embed_dataset)
-dataset_block_sums <- rowsum(t(rowsum(embed_sim_mat, embed_dataset)), embed_dataset)
-dataset_sim_mat <- dataset_block_sums |>
-  sweep(1, dataset_n[rownames(dataset_block_sums)], "/") |>
-  sweep(2, dataset_n[colnames(dataset_block_sums)], "/") |>
-  t()
+# dataset_sim_mat (dataset x dataset mean pairwise cosine similarity,
+# aggregated from embed_raw / embed_cos_max, with chem_screen recoded to
+# opera_phenix for display) and dataset_hc (its average-linkage clustering on
+# 1 - similarity) are provided directly by the attached
+# zfcht.cellcounter.datapkg (>= 0.0.0.9042); see that package's
+# inst/data-raw/gen_ds_similarity.R for the derivation logic, which was moved
+# there because the aggregation is expensive (hand-optimized for a ~300x
+# speedup over a long-format join/summarise at this scale).
 
 # the chem_screen dataset is displayed under its current name everywhere
 # downstream (heatmap axes, QC boxplot axis); membership codes are untouched
 recode_display <- function(x) recode(x, chem_screen = "opera_phenix")
-
-dimnames(dataset_sim_mat) <- list(
-  recode_display(rownames(dataset_sim_mat)),
-  recode_display(colnames(dataset_sim_mat))
-)
-
-# average-linkage clustering on 1 - cosine similarity. This distance isn't
-# one of stats::dist()'s built-in methods, so SummarizedHeatmap()'s default
-# clustering (euclidean distance between similarity profiles) wouldn't
-# reproduce it; compute it by hand and inject it below instead.
-dataset_hc <- hclust(as.dist(1 - dataset_sim_mat), method = "average")
 
 ## 2. dataset annotation: which segmentation models were trained on it ------
 
@@ -274,8 +241,7 @@ CDG
 gen_ds_heatmap_body_gg
 
 # rm(
-#   embed_map, embed_sim_mat, embed_dataset, dataset_n, dataset_block_sums,
-#   dataset_sim_mat, recode_display, dataset_hc,
+#   recode_display,
 #   gen_ds_membership_levels, gen_ds_membership_labels,
 #   gen_ds_membership_levels_present, gen_ds_membership_pal, dataset_annot,
 #   dataset_annot_tbl, gen_ds_heatmap_sh, gen_ds_row_levels, gen_ds_bg_fg_df,

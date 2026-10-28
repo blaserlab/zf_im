@@ -259,20 +259,10 @@ own_method_latency_sgl_img <- own_method_latency_df |>
 gen_sgl_img_latency_df <- gen_latency_throughput_dervied_obj |>
   filter(comparison_dir == "main")
 
-latency_f1_obj <- build_latency_f1_workflow_data(
-  own_method_latency_df = own_method_latency_sgl_img,
-  gen_sgl_img_latency_df = gen_sgl_img_latency_df,
-  plot_metrics_tbl = plot_metrics_tbl,
-  method_order = method_order,
-  dataset_order = c("keyence", "chem_screen", "combined"),
-  method_label_map = method_label_map,
-  latency_col = "ms_per_full_img_equiv",
-  summary_fun = min
-)
-
-latency_f1_df <- latency_f1_obj$workflow_summary_df
-latency_f1_component_df <- latency_f1_obj$workflow_component_df
-
+# latency_f1_obj (and the workflow_summary_df / workflow_component_df pulled
+# from it below) is also consumed by unet_latency_decomp_plot.R, which reads
+# it as a global left behind by this script rather than recomputing it --
+# keep it defined here.
 latency_f1_obj <- build_latency_f1_workflow_data(
   own_method_latency_df = own_method_latency_df,
   gen_sgl_img_latency_df = gen_sgl_img_latency_df,

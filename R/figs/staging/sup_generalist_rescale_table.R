@@ -1,3 +1,10 @@
+# gen_tab's local tribble() definition was accidentally deleted from this
+# script in commit 572df2d ("after dr. blaser revision figure change"), while
+# only the "Chem Screen" -> "Opera Phenix" label rename below survived. It is
+# not recreated here: gen_tab is already provided by the attached
+# zfcht.cellcounter.datapkg (data/gen_tab.rda, built by
+# inst/data-raw/create_gen_tab.R) with matching values -- it was simply
+# undocumented there (see R/data.R TODO in that package).
 generalist_rescale_table <- gen_tab %>%
   gt(rowname_col = "Input") %>%
   tab_spanner("Keyence", columns = starts_with("Keyence")) %>%
