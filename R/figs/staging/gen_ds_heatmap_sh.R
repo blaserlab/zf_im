@@ -145,7 +145,13 @@ gen_ds_cellwise_df <- gen_comp_gt_cellwise_df |>
 
 ## 5. plot components ---------------------------------------------------
 
-gen_ds_col_dend_gg <- plotColDendro(gen_ds_heatmap_sh)
+# plotColDendro() calls base graphics par(), which opens the default device
+# (Rplots.pdf under Rscript); give it a null device instead
+gen_ds_col_dend_gg <- local({
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  plotColDendro(gen_ds_heatmap_sh)
+})
 
 gen_ds_col_annot_gg <- plotColData(
   gen_ds_heatmap_sh,
@@ -262,7 +268,7 @@ gen_ds_heatmap_body_gg <- patchwork::wrap_plots(
   A = gen_ds_col_dend_gg,
   B = gen_ds_col_annot_gg,
   C = gen_ds_main_gg,
-  D = free(gen_ds_qc_gg, type = "space"),
+  D = patchwork::free(gen_ds_qc_gg, type = "space"),
   G = patchwork::guide_area(),
   design = "
 GG

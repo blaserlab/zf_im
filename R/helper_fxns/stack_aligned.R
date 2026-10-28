@@ -49,6 +49,11 @@ natural_frac <- function(grob, cell_w, cell_h) {
 #' @param width,height figure size in inches
 #' @return a ggdraw() canvas; add labels with draw_plot_label()
 stack_aligned <- function(plots, rel_heights, width, height) {
+  # ggplotGrob() measures text and needs a device; use a null one so no
+  # Rplots.pdf is created under Rscript
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+
   grobs <- lapply(plots, ggplot2::ggplotGrob)
   lefts <- vapply(grobs, left_width_in, numeric(1))
 

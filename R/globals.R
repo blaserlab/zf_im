@@ -1,6 +1,9 @@
 # set the figure device
 device <- "pdf"
 default_gt_formats <- c("docx", "png")
+# provides save_table_outputs() for the R/tables scripts
+source(here::here("R", "helper_fxns", "source_gt_helper.R"))
+source(here::here("R", "helper_fxns", "mysave.R"))
 ## default palette
 palette_name = "Dark2"
 

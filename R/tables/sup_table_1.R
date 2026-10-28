@@ -1,6 +1,5 @@
 ## Supplementary Table S1: dataset characterization.
 make_sup_table_1 <- function(source_all_tables = TRUE) {
-  source_all_tables <- TRUE
 
   if (source_all_tables) {
     source("R/figs/staging/sup_dataset_characterization.R", local = TRUE)

@@ -1,3 +1,5 @@
+source(here::here("R", "helper_fxns", "deliver_file.R"))
+
 save_table_outputs <- function(
     gt_table,
     stem,
@@ -36,16 +38,15 @@ save_table_outputs <- function(
 
   if (!exists("tables_out", inherits = TRUE)) {
     stop(
-      "`tables_out` must be defined in R/local_configs.R.",
+      "`tables_out` must be defined (e.g. in R/local_configs.R).",
       call. = FALSE
     )
   }
 
-  dir.create(
-    tables_out,
-    recursive = TRUE,
-    showWarnings = FALSE
-  )
+  # Render locally, then deliver to tables_out (local dir or rclone remote)
+  staging_dir <- tempfile("tables_")
+  dir.create(staging_dir, recursive = TRUE)
+  on.exit(unlink(staging_dir, recursive = TRUE), add = TRUE)
 
   # Count the visible data and stub columns.
   displayed_data <- gt::extract_body(
@@ -159,7 +160,7 @@ save_table_outputs <- function(
 
   output_paths <- stats::setNames(
     file.path(
-      tables_out,
+      staging_dir,
       paste0(stem, ".", formats)
     ),
     formats
@@ -190,7 +191,7 @@ save_table_outputs <- function(
           format_args[[extension]]
         )
       )
-    ) # This closing parenthesis was missing
+    )
 
     if (extension == "docx") {
       side_margin <- (8.5 - width_in) / 2
@@ -217,10 +218,15 @@ save_table_outputs <- function(
         target = output_file
       )
     }
+
+    deliver_file(output_file, tables_out)
   }
 
   invisible(list(
-    paths = output_paths,
+    paths = stats::setNames(
+      file.path(tables_out, basename(output_paths)),
+      formats
+    ),
     font_size_pt = font_size,
     column_count = column_count,
     gt_table = styled_gt_table

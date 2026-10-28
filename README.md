@@ -1,8 +1,6 @@
 # `zf_im`: manuscript figures and tables
 
-`zf_im` is an R package for generating figures and summary tables for the Zebrafish CHT Cell Counter project.
-
-`zf_im` contains the R analysis and reporting code used to generate figures and tables for the zebrafish CHT cell-counting manuscript. Related repositories provide:
+`zf_im` is an R project (not an installable package) containing the R analysis and reporting code used to generate figures and tables for the zebrafish CHT cell-counting manuscript. Related repositories provide:
 
 -   [zf_cht_cell_counter](https://github.com/x-vesco/zf_cht_cell_counter): the core cell-counting pipeline.
 
@@ -12,11 +10,11 @@
 
 The current manuscript outputs are defined by:
 
--   `R/figs/figs_composition/` for main and supplementary figures; and
+-   `R/figs/composition/` for main and supplementary figures; and
 
--   `R/figs/tables_composition/` for supplementary tables.
+-   `R/tables/` for supplementary tables.
 
-`R/figs/save_all_figs_and_tables.R` loads the project dependencies and configuration, then sources every current figure composition and the explicitly listed table compositions.
+`R/figs/make_all_figs.R` sources every figure composition script. Tables are built by sourcing the individual `R/tables/sup_table_*.R` scripts.
 
 ## Repository structure
 
@@ -24,24 +22,16 @@ The current manuscript outputs are defined by:
 zf_im/
 ├── R/
 │   ├── dependencies.R               # R packages and external data-package loading
-│   ├── configs.R                    # shared themes, labels, palettes, and analysis config
+│   ├── globals.R                    # shared themes, labels, palettes, and analysis config;
+│   │                                #   also sources the gt table helper
 │   ├── local_configs.R              # local paths/settings; git-ignored; change for your own file paths
-│   ├── pptx_configs.R               # PowerPoint-specific output settings for thesis
 │   ├── figs/
-│   │   ├── save_all_figs_and_tables.R  # manuscript build entry point
-│   │   ├── figs_composition/        # CURRENT manuscript figure assembly scripts
-│   │   ├── tables_composition/      # CURRENT manuscript table assembly scripts
-│   │   ├── staging/                 # analysis and panel-building scripts
-│   │   ├── helper_fxns/             # figure/table sourcing and saving helpers
-│   │   ├── staging_retired/         # superseded analyses retained for provenance
-│   │   ├── poster/                  # poster-specific output scripts
-│   │   └── thesis_composition/      # thesis-specific figure layouts
-│   └── stats/
-│       ├── functions/               # reusable analysis and export functions
-│       ├── annotations/             # exploratory/annotation analyses
-│       └── intermed_files/          # small tracked intermediate objects
+│   │   ├── make_all_figs.R          # sources every figure composition script
+│   │   ├── composition/             # multipanel figure assembly scripts
+│   │   └── staging/                 # analysis and panel-building scripts
+│   ├── tables/                      # supplementary table scripts (sup_table_*.R)
+│   └── helper_fxns/                 # saving and plotting helpers (mysave, save_table_outputs, ...)
 ├── library_catalogs/                # package-library snapshots from analysis systems
-├── *_training_settings.csv          # exported model/training metadata used by tables
 └── zf_im.Rproj                      # RStudio project
 ```
 
@@ -50,22 +40,22 @@ zf_im/
 The scripts form three layers:
 
 1.  **Staging scripts** in `R/figs/staging/` transform data-package objects into individual plots or `gt` tables.
-2.  **Composition scripts** in `figs_composition/` and `tables_composition/` source the staging scripts they need, arrange or format the resulting objects, and save the finished output.
-3.  **The entry point**, `save_all_figs_and_tables.R`, sources the shared setup and runs all current composition scripts.
+2.  **Composition scripts** in `R/figs/composition/` (figures) and `R/tables/` (tables) source the staging scripts they need, arrange or format the resulting objects, and save the finished output.
+3.  **Shared setup** in `R/dependencies.R`, `R/globals.R`, and `R/helper_fxns/` provides packages, data, styling, and export helpers.
 
-Consequently, the composition directories—not `staging_retired/`, `poster/`, or `thesis_composition/`—are the source of truth for the manuscript as it currently stands. The staging directory remains important implementation detail, but its scripts should normally be reached through a composition script rather than run alphabetically as an independent batch.
+The composition and table scripts are the source of truth for the manuscript as it currently stands. Staging scripts should normally be reached through them rather than run as an independent batch.
 
 ## Current manuscript outputs
 
 ### Figures
 
-`R/figs/figs_composition/` contains the composition scripts for main Figures 2–6 and the supplementary CHT-training and HSPC-training figures. Each script defines a `make_*()` function, sources its required staging panels, builds the final layout, and calls `mysave()`.
+`R/figs/composition/` contains the composition scripts for main Figures 2-6 and the supplementary CHT-training (`sup_cht_train.R`) and HSPC-training (`sup_hspc_train.R`) figures. Each script defines a `make_*()` function, sources its required staging panels, builds the final layout, and calls `mysave()`.
 
 ### Tables
 
-`R/figs/tables_composition/` contains Supplementary Tables S1–S5 and S7–S11. The build entry point lists these files explicitly so their inclusion and order are visible in one place. Supplementary Table S6 is intentionally absent: it was build on Excel.
+`R/tables/` contains Supplementary Tables S1-S5 and S7-S11 as `sup_table_*.R` scripts. Each defines a `make_sup_table_*()` function that sources its staging script(s) and calls `save_table_outputs()`. Supplementary Table S6 is intentionally absent: it was built in Excel.
 
-By default, table compositions request Word (`.docx`) and PNG outputs through `default_gt_formats` in `R/configs.R`.
+By default, tables are saved as Word (`.docx`) and PNG through `default_gt_formats` in `R/globals.R`.
 
 ## Data dependency
 
@@ -74,7 +64,7 @@ The curated datasets used here are maintained separately in the [`zfcht.cellcoun
 -   the **data-package repository** owns curated data objects; and
 -   **`zf_im`** owns manuscript analyses, visual styling, figure composition, and table export.
 
-`R/dependencies.R` currently loads the data package from a lab filesystem path with `blaseRdata::project_data()`. On another system, make the data-package checkout available locally and update that path for the current environment. The scripts expect the data objects to be loaded before `R/configs.R` evaluates its analysis-wide derived objects.
+`R/dependencies.R` currently loads the data package from a lab filesystem path with `blaseRdata::project_data()`. On another system, make the data-package checkout available locally and update that path for the current environment. The scripts expect the data objects to be loaded before `R/globals.R` evaluates its analysis-wide derived objects.
 
 ### Installing the data package from GitHub
 
@@ -100,7 +90,7 @@ data(
 
 ### 1. Open the project
 
-Open `zf_im.Rproj`. Composition and staging scripts assume this location.
+Open `zf_im.Rproj`. Composition and staging scripts use paths relative to the project root.
 
 ### 2. Prepare dependencies and data
 
@@ -108,57 +98,53 @@ Install the packages loaded by `R/dependencies.R` and make the separate data pac
 
 ### 3. Set local output paths
 
-`R/configs.R` creates and sources the git-ignored file `R/local_configs.R` at the end of configuration. Define machine-specific output directories there so they do not enter version control:
+`R/globals.R` creates and sources the git-ignored file `R/local_configs.R` at the end of configuration. Define machine-specific output directories there so they do not enter version control:
 
 ``` r
 figs_out <- "/absolute/path/to/manuscript/figures"
 tables_out <- "/absolute/path/to/manuscript/tables"
 ```
 
-## Generating and saving combined figures
+## Generating and saving outputs
 
-### 4. Run the canonical build
+### 4. Run the build
 
-From the repository root:
-
-``` r
-source("R/figs/save_all_figs_and_tables.R")
-```
-
-This script
-
-1.  loads packages and data through `R/dependencies.R`;
-2.  applies global and local configuration from `R/configs.R`;
-3.  loads the figure and table export helpers;
-4.  runs every `.R` file in `R/figs/figs_composition/`; and
-5.  runs the current scripts in `R/figs/tables_composition/`.
-
-Composition scripts save their products as they are sourced locally, so this does not return an R object. Finished files appear under `figs_out` and `tables_out`.
-
-## Want to recreate one output?
-
-Source the shared setup and then the relevant composition script.
-
-For example:
+From the repository root, load the shared setup, then run the figure compositions:
 
 ``` r
 source("R/dependencies.R")
-source("R/configs.R")
-source("R/figs/helper_fxns/source_gt_helper.R")
-source("R/figs/helper_fxns/mysave.R")
+source("R/globals.R")
+source("R/helper_fxns/mysave.R")
 
-# Rebuild only manuscript Figure 3
-source("R/figs/figs_composition/fig_3_panel.R")
+# all figures
+source("R/figs/make_all_figs.R")
 
-# Or rebuild only Supplementary Table S1
-source("R/figs/tables_composition/sup_table_1.R")
+# all tables
+purrr::walk(fs::dir_ls("R/tables", regexp = "sup_table_\\d+\\.R$"), source)
 ```
 
-To change a figure or table, follow the `comp` script to the staging script(s) it sources. Shared manuscript appearance—fonts, palette, labels, method ordering, and related settings—belongs in `R/configs.R`; reusable export behavior belongs in `R/figs/helper_fxns/`.
+The setup scripts
+
+1.  load packages and data through `R/dependencies.R`;
+2.  apply global and local configuration from `R/globals.R` (which also loads `save_table_outputs()`); and
+3.  `mysave.R` loads the figure export helper.
+
+Composition scripts save their products as they are sourced, so these calls do not return an R object. Finished files appear under `figs_out` and `tables_out`.
+
+## Want to recreate one output?
+
+Run the shared setup above, then source the relevant script:
+
+``` r
+# Rebuild only manuscript Figure 3
+source("R/figs/composition/fig_3_panel.R")
+
+# Or rebuild only Supplementary Table S1
+source("R/tables/sup_table_1.R")
+```
+
+To change a figure or table, follow the composition or table script to the staging script(s) it sources. Shared manuscript appearance (fonts, palette, labels, method ordering) belongs in `R/globals.R`; reusable export behavior belongs in `R/helper_fxns/`.
 
 ## Scope
 
--   `staging_retired/` is not part of the current manuscript.
--   `poster/` and `thesis_composition/` produce alternate presentation layouts and are not the manuscript source of truth.
--   The root training-setting CSV files document model configurations used in the reporting workflow; they are not raw image data.
--   Generated PDFs, PNGs, local configuration, and general `.rda` outputs are ignored by Git. Dataset ordering and color objects (formerly small `.Rda` files in `R/stats/intermed_files/`) now live in and are reproducible from the companion data package.
+-   Generated PDFs, PNGs, local configuration, and `.rda` outputs are ignored by Git. Dataset ordering and color objects now live in and are reproducible from the companion data package.

@@ -165,7 +165,6 @@ gpu_cost_barplot <- ggplot(plot_df, aes(x = x_pos, y = plot_y, fill = input_type
     drop = FALSE
   ) +
   guides(fill = guide_legend(nrow = 1, byrow = TRUE, override.aes = list(alpha = 1))) +
-  coord_cartesian(clip = "off") +
   labs(
     x = NULL,
     y = expression("Training resource use " * "(" * log[10] * "(GPU-GB-hours))")
@@ -180,10 +179,9 @@ gpu_cost_barplot <- ggplot(plot_df, aes(x = x_pos, y = plot_y, fill = input_type
     axis.text.y = element_text(size = 7),
     axis.title.y = element_text(size = 8),
     # strip.text.x = element_text(size = 12, face = "bold", margin = margin(b = 4)),
-    panel.spacing.x = unit(5, "pt"),
-    plot.margin = margin(t = 0, r = 14, b = 2, l = 4, unit = "pt")
+    # panel.spacing.x = unit(5, "pt"),
+    # plot.margin = margin(t = 0, r = 14, b = 2, l = 4, unit = "pt")
   ) +
   theme_x30 +
   cowplot::panel_border()
 
-gpu_cost_barplot

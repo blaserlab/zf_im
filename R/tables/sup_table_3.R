@@ -1,6 +1,5 @@
 ## Supplementary Table S3: generalist inference parameter grids.
 make_sup_table_3 <- function(source_all_tables = TRUE) {
-  source_all_tables <- TRUE
 
   if (source_all_tables) {
     source("R/figs/staging/generalist_inference.R", local = TRUE)

@@ -122,7 +122,7 @@ get_output_dir <- function(run) {
 
 write_generalist_training_settings <- function(
     gen_comp_pw_full_img_training_spec,
-    output_dir = "."
+    output_dir = NULL
 ) {
   required_cols <- c("method", "dataset", "variant", "run_config_json")
   missing_cols <- setdiff(required_cols, names(gen_comp_pw_full_img_training_spec))
@@ -133,8 +133,6 @@ write_generalist_training_settings <- function(
       call. = FALSE
     )
   }
-
-  fs::dir_create(output_dir)
 
   shared_generalist_training_settings <- tibble::tribble(
     ~setting, ~value,
@@ -326,10 +324,14 @@ write_generalist_training_settings <- function(
     stardist_threshold_settings = stardist_threshold_settings
   )
 
-  purrr::iwalk(
-    outputs,
-    ~ readr::write_csv(.x, fs::path(output_dir, paste0(.y, ".csv")))
-  )
+  # CSVs are only written when a destination is given
+  if (!is.null(output_dir)) {
+    fs::dir_create(output_dir)
+    purrr::iwalk(
+      outputs,
+      ~ readr::write_csv(.x, fs::path(output_dir, paste0(.y, ".csv")))
+    )
+  }
 
   invisible(outputs)
 }
