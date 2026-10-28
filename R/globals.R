@@ -279,4 +279,6 @@ ms_summary <- ms_sam_res$summary_df
 
 if (fs::file_exists(here::here("R", "local_configs.R"))) {
   source(here::here("R", "local_configs.R"))
+} else {
+  fs::file_create(here::here("R", "local_configs.R"))
 }

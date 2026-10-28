@@ -14,23 +14,26 @@ The current manuscript outputs are defined by:
 
 -   `R/tables/` for supplementary tables.
 
-`R/figs/make_all_figs.R` sources every figure composition script. Tables are built by sourcing the individual `R/tables/sup_table_*.R` scripts.
+`R/make_all_figs.R` sources every figure composition script, and `R/make_all_tables.R` sources every `R/tables/sup_table_*.R` script.
 
 ## Repository structure
 
 ``` text
 zf_im/
 ├── R/
-│   ├── dependencies.R               # R packages and external data-package loading
+│   ├── dependencies.R               # R packages and data-package installation/attachment
 │   ├── globals.R                    # shared themes, labels, palettes, and analysis config;
-│   │                                #   also sources the gt table helper
-│   ├── local_configs.R              # local paths/settings; git-ignored; change for your own file paths
+│   │                                #   also sources the saving helpers (mysave, save_table_outputs)
+│   ├── local_configs.R              # output paths/settings; git-ignored; change for your own paths
+│   ├── make_all_figs.R              # sources every figure composition script
+│   ├── make_all_tables.R            # sources every sup_table_*.R script
 │   ├── figs/
-│   │   ├── make_all_figs.R          # sources every figure composition script
 │   │   ├── composition/             # multipanel figure assembly scripts
 │   │   └── staging/                 # analysis and panel-building scripts
-│   ├── tables/                      # supplementary table scripts (sup_table_*.R)
-│   └── helper_fxns/                 # saving and plotting helpers (mysave, save_table_outputs, ...)
+│   ├── tables/                      # supplementary table scripts (sup_table_*.R) and
+│   │                                #   supporting table utilities
+│   └── helper_fxns/                 # saving and plotting helpers (mysave, deliver_file,
+│                                    #   save_table_outputs, stack_aligned, ...)
 ├── library_catalogs/                # package-library snapshots from analysis systems
 └── zf_im.Rproj                      # RStudio project
 ```
@@ -53,7 +56,11 @@ The composition and table scripts are the source of truth for the manuscript as 
 
 ### Tables
 
-`R/tables/` contains Supplementary Tables S1-S5 and S7-S11 as `sup_table_*.R` scripts. Each defines a `make_sup_table_*()` function that sources its staging script(s) and calls `save_table_outputs()`. Supplementary Table S6 is intentionally absent: it was built in Excel.
+`R/tables/` contains Supplementary Tables S1-S5 and S7-S11 as `sup_table_*.R` scripts. Each defines and calls a `make_sup_table_*()` function that sources its staging script(s) and calls `save_table_outputs()`. Supplementary Table S6 is intentionally absent: it was built in Excel.
+
+`R/tables/` also holds two supporting scripts that are not part of the `sup_table_*` build: `sup_gen_train_hyperparam_table.R` (extracts generalist-model training settings) and `keyence_chem_screen_detection_metrics.R` (interhuman detection-agreement summaries, not currently used by any figure or table).
+
+Output destinations (`figs_out`, `tables_out`) may be a local directory or an rclone remote (e.g. `myremote:path/to/dir`); see `R/helper_fxns/deliver_file.R`.
 
 By default, tables are saved as Word (`.docx`) and PNG through `default_gt_formats` in `R/globals.R`.
 
@@ -64,7 +71,7 @@ The curated datasets used here are maintained separately in the [`zfcht.cellcoun
 -   the **data-package repository** owns curated data objects; and
 -   **`zf_im`** owns manuscript analyses, visual styling, figure composition, and table export.
 
-`R/dependencies.R` currently loads the data package from a lab filesystem path with `blaseRdata::project_data()`. On another system, make the data-package checkout available locally and update that path for the current environment. The scripts expect the data objects to be loaded before `R/globals.R` evaluates its analysis-wide derived objects.
+`R/dependencies.R` installs the data package with `blaseRtemplates::install_one_package("zfcht.cellcounter.datapkg")` (the latest cached version; a commented alternative installs from a tarball with `pak::pak()`), then attaches its objects with `blaseRdata::data_attach()`. On another system, install the data package yourself (see below) and adjust that section of `R/dependencies.R`. The data objects must be attached before `R/globals.R` evaluates its analysis-wide derived objects.
 
 ### Installing the data package from GitHub
 
@@ -75,7 +82,7 @@ install.packages("remotes") # needed only if remotes is not already installed
 remotes::install_github("blaserlab/zfcht.cellcounter.datapkg")
 ```
 
-After installing the data package, individual datasets can be loaded with: The repository is available at [github.com/blaserlab/zfcht.cellcounter.datapkg](https://github.com/blaserlab/zfcht.cellcounter.datapkg).
+After installing the data package, individual datasets can be loaded with:
 
 ``` r
 library(zfcht.cellcounter.datapkg)
@@ -94,11 +101,11 @@ Open `zf_im.Rproj`. Composition and staging scripts use paths relative to the pr
 
 ### 2. Prepare dependencies and data
 
-Install the packages loaded by `R/dependencies.R` and make the separate data package available at the location passed to `project_data()`. The files in `library_catalogs/` record the package environments used on the original analysis systems and can be consulted when exact package versions are needed.
+Install the packages loaded by `R/dependencies.R` (including the lab packages `blaseRtools`, `blaseRdata`, `blaseRtemplates`, `projectData`, and `SummarizedHeatmap`) and install the separate data package. The files in `library_catalogs/` record the package environments used on the original analysis systems and can be consulted when exact package versions are needed.
 
 ### 3. Set local output paths
 
-`R/globals.R` creates and sources the git-ignored file `R/local_configs.R` at the end of configuration. Define machine-specific output directories there so they do not enter version control:
+At the end of configuration, `R/globals.R` sources the git-ignored file `R/local_configs.R` if it exists. Create it and define machine-specific output destinations there so they do not enter version control (a local directory or an rclone remote):
 
 ``` r
 figs_out <- "/absolute/path/to/manuscript/figures"
@@ -114,26 +121,24 @@ From the repository root, load the shared setup, then run the figure composition
 ``` r
 source("R/dependencies.R")
 source("R/globals.R")
-source("R/helper_fxns/mysave.R")
 
 # all figures
-source("R/figs/make_all_figs.R")
+source("R/make_all_figs.R")
 
 # all tables
-purrr::walk(fs::dir_ls("R/tables", regexp = "sup_table_\\d+\\.R$"), source)
+source("R/make_all_tables.R")
 ```
 
 The setup scripts
 
-1.  load packages and data through `R/dependencies.R`;
-2.  apply global and local configuration from `R/globals.R` (which also loads `save_table_outputs()`); and
-3.  `mysave.R` loads the figure export helper.
+1.  load packages and data through `R/dependencies.R`; and
+2.  apply global and local configuration from `R/globals.R`, which also loads the export helpers `mysave()` and `save_table_outputs()`.
 
 Composition scripts save their products as they are sourced, so these calls do not return an R object. Finished files appear under `figs_out` and `tables_out`.
 
 ## Want to recreate one output?
 
-Run the shared setup above, then source the relevant script:
+Run the shared setup above (`R/dependencies.R` and `R/globals.R`), then source the relevant script:
 
 ``` r
 # Rebuild only manuscript Figure 3
