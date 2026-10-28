@@ -35,6 +35,7 @@ conflict_prefer("intersect", "base")
 conflict_prefer("first", "dplyr")
 conflict_prefer("slice", "dplyr")
 conflict_prefer("path", "fs")
+conflicted::conflicts_prefer(cowplot::align_plots)
 
 
 # install the data package -----------------------------
@@ -47,5 +48,5 @@ blaseRtemplates::install_one_package("zfcht.cellcounter.datapkg")
 # pak::pak("<path/to/tarball>")
 
 # attach data to your session -------------------------
-data_attach("zfcht.cellcounter.datapkg")
-
+data_attach("zfcht.cellcounter.datapkg", replace = TRUE)
+data_collections()
