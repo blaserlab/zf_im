@@ -1,48 +1,28 @@
 ## supplemental figure 2: hspc segmentation
 
-make_sup_hspc_train <- function(source_all_figs = TRUE) {
-  source_all_figs <- TRUE
 
+make_sup_hspc_train <- function(source_all_figs = TRUE) {
+
+  source(here::here("R", "helper_fxns", "stack_aligned.R"))
   if (source_all_figs) {
-    source("R/figs/staging/f1_across_variants_upd.R", local = TRUE)
     source("R/figs/staging/loss_fxn_dice_comp.R", local = TRUE)
     source("R/figs/staging/inst_goal_diam_plot.R", local = TRUE)
-    source("R/figs/staging/sup_latency_throughput_tbl.R", local = TRUE)
-    source("R/figs/staging/latency_sgl_img_f1_scatter.R", local = TRUE)
     source("R/figs/staging/unet_latency_decomp_plot.R", local = TRUE)
   }
 
-  loss_top <- loss_fxn_dice_comp +
-    theme(
-      legend.position = "right",
-      legend.direction = "vertical",
-      legend.box = "vertical"
-    )
+  w <- 7.5
+  h <- 9.75
+  rel_heights <- c(0.85, 1, 1, 1)
+  label_y <- 1 - c(0, cumsum(rel_heights / sum(rel_heights))[1:3])
 
-  bottom_row <- (
-    inst_goal_diam_plot |
-      (
-        unet_latency_decomp_plot +
-          theme(axis.text.y = element_text(angle = 0))
-      )
+  sup_hspc_train <- stack_aligned(
+    list(loss_fxn_dice_comp, inst_goal_diam_plot, unet_latency_decomp_plot),
+    rel_heights = rel_heights,
+    width = w,
+    height = h
   ) +
-    plot_layout(
-      widths = c(1, 1),
-      guides = "collect"
-    ) &
-    theme(
-      legend.position = "bottom",
-      legend.direction = "horizontal",
-      legend.box = "horizontal"
-    )
+    draw_plot_label(c("A", "B", "C", "D"), x = 0, y = label_y, size = 14)
 
-  sup_hspc_train <- (
-    loss_top /
-      bottom_row
-  ) +
-    plot_layout(
-      heights = c(2, 2)
-    )
-  mysave(sup_hspc_train, w = 7, h = 5)
+  mysave(sup_hspc_train, w = w, h = h)
 }
 make_sup_hspc_train()

@@ -4,6 +4,12 @@ default_gt_formats <- c("docx", "png")
 ## default palette
 palette_name = "Dark2"
 
+# shared config -------------------------------------------------------------
+# max image dimension (px) used to split "normal" vs. oversized chem_screen
+# images; shared by cht_cutoff.R and own_db_hw_scatter.R (previously
+# duplicated independently in both scripts).
+CHOSEN_CUTOFF <- 2048
+
 # graphical parameters ####
 main_fontsize <- 9
 axis_title_fontsize <- 9

@@ -223,7 +223,7 @@ plot_generalist_inf_allpoints_star_best <- function(
       legend.box = "vertical"
     ) +
     theme_x30 +
-    cowplot::panel_border(color = "grey60", size = 0.6)
+    cowplot::panel_border()
 
   if (show_best_star) {
     p <- p +

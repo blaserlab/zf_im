@@ -1,6 +1,6 @@
 # bwb reviewed
 
-source(here::here("R", "figs", "helper_fxns", "by_n_train_gfp_uw.R"))
+source(here::here("R", "helper_fxns", "by_n_train_gfp_uw.R"))
 
 uw_none_df <- updated_uw_by_n_val_metrics |>
   dplyr::filter(run == "hspc_3em04_cht_3em04")

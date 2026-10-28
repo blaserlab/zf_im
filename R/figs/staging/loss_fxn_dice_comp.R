@@ -59,15 +59,16 @@ loss_fxn_dice_comp <- filtered_metrics |>
     linetype = 0, linewidth = 0
   ))) +
   theme(
-    strip.text = element_text(size = 6),
     legend.position    = "top",
     legend.text        = element_markdown(),
     legend.key         = element_blank(),
     legend.key.width   = unit(0, "cm"),
     legend.spacing.x   = unit(0.05, "cm"),
-    legend.margin      = margin(0, 0, 0, 0)
+    legend.margin      = margin(0, 0, 0, 0),
+    aspect.ratio = 0.8
   ) +
-  theme_x30
+  theme_x30 +
+  panel_border()
 
 rm(filtered_metrics, best_runs, loss_label_map)
 

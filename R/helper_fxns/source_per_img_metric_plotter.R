@@ -95,7 +95,7 @@ plot_metrics_from_df <- function(
         r = 2 * margin_spacer_right(plot_df$dataset)
       )
     ) +
-    cowplot::panel_border(color = "grey60", size = 0.8)
+    cowplot::panel_border()
 
   n_datasets <- dplyr::n_distinct(plot_df$dataset)
 

@@ -286,7 +286,7 @@ make_f1_across_variants_readable_compressed <- function(
       )
     ) +
     theme_x30 +
-    cowplot::panel_border(color = "grey60", size = 0.8)
+    cowplot::panel_border()
 
   if (return_data) {
     return(

@@ -219,7 +219,7 @@ make_f1_boxplot_multi_best_vertical <- function(
       )
     ) +
     theme_x30 +
-    cowplot::panel_border(color = "grey60", size = 0.6)
+    cowplot::panel_border()
 }
 
 generalist_inf_best_vertical <- make_f1_boxplot_multi_best_vertical(

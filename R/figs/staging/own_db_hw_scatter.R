@@ -73,14 +73,14 @@ own_db_hw_scatter <- filter_image_df |>
     linewidth = 0.1,
     label.padding = unit(0.15, "lines")
   ) +
-  geom_segment(
-    aes(x = CHOSEN_CUTOFF, xend = CHOSEN_CUTOFF, y = 0, yend = CHOSEN_CUTOFF),
-    inherit.aes = FALSE,
+  annotate(
+    "segment",
+    x = CHOSEN_CUTOFF, xend = CHOSEN_CUTOFF, y = 0, yend = CHOSEN_CUTOFF,
     linewidth = 0.6, linetype = "dashed", colour = "black"
   ) +
-  geom_segment(
-    aes(x = 0, xend = CHOSEN_CUTOFF, y = CHOSEN_CUTOFF, yend = CHOSEN_CUTOFF),
-    inherit.aes = FALSE,
+  annotate(
+    "segment",
+    x = 0, xend = CHOSEN_CUTOFF, y = CHOSEN_CUTOFF, yend = CHOSEN_CUTOFF,
     linewidth = 0.6, linetype = "dashed", colour = "black"
   ) +
   annotate(

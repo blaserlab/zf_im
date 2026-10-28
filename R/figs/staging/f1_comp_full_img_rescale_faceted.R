@@ -171,7 +171,7 @@ f1_comp_fullimg_rescale_faceted_simple <- ggplot2::ggplot(
     )
   ) +
   theme_x30 +
-  cowplot::panel_border(color = "grey60", size = 0.5)
+  cowplot::panel_border()
 
 f1_comp_fullimg_rescale_faceted_simple
 

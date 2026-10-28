@@ -113,10 +113,10 @@ inst_goal_diam_plot <- ggplot2::ggplot() +
   theme_x30 +
   ggplot2::theme(
     legend.position = "top",
-    strip.text = element_text(size = 6),
-    plot.margin = ggplot2::margin(t = 5.5, r = 30, b = 5.5, l = 5.5)
-  )
-
+    plot.margin = ggplot2::margin(t = 5.5, r = 30, b = 5.5, l = 5.5),
+    aspect.ratio = 0.8
+  ) +
+  cowplot::panel_border()
 inst_goal_diam_plot
 
 rm(
