@@ -2,11 +2,11 @@
 
 `zf_im` is an R project (not an installable package) containing the R analysis and reporting code used to generate figures and tables for the zebrafish CHT cell-counting manuscript. Related repositories provide:
 
--   [zf_cht_cell_counter](https://github.com/x-vesco/zf_cht_cell_counter): the core cell-counting pipeline.
+-   [zf_cht_cell_counter](https://github.com/blaserlab/zf_cht_cell_counter): the core cell-counting pipeline.
 
--   [zf_cht_cell_counter_project](https://github.com/x-vesco/zf_cht_cell_counter_project): model training, generalist model benchmarking, and inference workflows.
+-   [zf_cht_cell_counter_project](https://github.com/blaserlab/zf_cht_cell_counter_project): model training, generalist model benchmarking, and inference workflows.
 
--   [zfcht.cellcounter.datapkg](https://github.com/x-vesco/zfcht.cellcounter.datapkg): curated analysis objects used in manuscript reporting.
+-   [zfcht.cellcounter.datapkg](https://github.com/blaserlab/zfcht.cellcounter.datapkg): curated analysis objects used in manuscript reporting.
 
 The current manuscript outputs are defined by:
 
@@ -71,7 +71,7 @@ The curated datasets used here are maintained separately in the [`zfcht.cellcoun
 -   the **data-package repository** owns curated data objects; and
 -   **`zf_im`** owns manuscript analyses, visual styling, figure composition, and table export.
 
-`R/dependencies.R` installs the data package with `blaseRtemplates::install_one_package("zfcht.cellcounter.datapkg")` (the latest cached version; a commented alternative installs from a tarball with `pak::pak()`), then attaches its objects with `blaseRdata::data_attach()`. On another system, install the data package yourself (see below) and adjust that section of `R/dependencies.R`. The data objects must be attached before `R/globals.R` evaluates its analysis-wide derived objects.
+`R/dependencies.R` installs the data package with `blaseRtemplates::install_one_package("zfcht.cellcounter.datapkg")` (the latest cached version; a commented alternative installs from a tarball with `pak::pak()`), then attaches its objects with `projectData::data_attach()`. On another system, install the data package yourself (see below) and adjust that section of `R/dependencies.R`. The data objects must be attached before `R/globals.R` evaluates its analysis-wide derived objects.
 
 ### Installing the data package from GitHub
 
@@ -152,4 +152,4 @@ To change a figure or table, follow the composition or table script to the stagi
 
 ## Scope
 
--   Generated PDFs, PNGs, local configuration, and `.rda` outputs are ignored by Git. Dataset ordering and color objects now live in and are reproducible from the companion data package.
+-   Generated PDFs and PNGs, `R/local_configs.R`, and `.rda` files are ignored by Git. Dataset ordering and color objects live in, and are reproducible from, the companion data package.
