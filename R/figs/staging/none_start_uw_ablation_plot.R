@@ -1,5 +1,3 @@
-# bwb reviewed
-
 source(here::here("R", "helper_fxns", "by_n_train_gfp_uw.R"))
 
 uw_none_df <- updated_uw_by_n_val_metrics |>

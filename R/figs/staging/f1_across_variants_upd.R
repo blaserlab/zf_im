@@ -1,6 +1,4 @@
-# bwb reviwed
-
-# `plot_metrics_tbl` is a shared object, built once in R/global_objects.R
+# `plot_metrics_tbl` is a shared object, built once in R/globals.R
 # (also consumed by R/figs/staging/latency_sgl_img_f1_scatter.R). This
 # function filters out `exclude_variants` and adds synthetic "combined"
 # rows for interhuman agreement (the only method without native

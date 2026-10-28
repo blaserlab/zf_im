@@ -1,15 +1,7 @@
-#TODO:  figure out what happened to neurips
-
-## Rewrite of gen_ds_heatmap_alt.R using the SummarizedHeatmap package.
+## Heatmap figure built with the SummarizedHeatmap package.
 ##
-## The panels in the original version (heatmap + dendrogram + membership
-## strip + three flipped boxplots) were stitched together with patchwork's
-## `|`/`/` operators and manually duplicated discrete y scales, which didn't
-## reliably align the heatmap's row grid with the boxplots' row grid (the
-## heatmap column is itself a 3-row stack -- dendrogram, membership strip,
-## tile grid -- so the boxplots' single panel didn't line up against the
-## nested stack's bottom panel). Here, every panel sits in one shared
-## patchwork grid design with explicit blank cells standing in for the
+## Every panel (heatmap, dendrogram, membership strip, QC boxplots) sits in one
+## shared patchwork grid design with explicit blank cells standing in for the
 ## dendrogram/annotation rows above the boxplot columns, so the data rows
 ## are a single aligned grid row across all panels.
 
@@ -20,7 +12,7 @@
 # opera_phenix for display) and dataset_hc (its average-linkage clustering on
 # 1 - similarity) are provided directly by the attached
 # zfcht.cellcounter.datapkg (>= 0.0.0.9042); see that package's
-# inst/data-raw/gen_ds_similarity.R for the derivation logic, which was moved
+# inst/data-raw/gen_ds_similarity.R for the derivation logic, which lives
 # there because the aggregation is expensive (hand-optimized for a ~300x
 # speedup over a long-format join/summarise at this scale).
 

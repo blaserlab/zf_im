@@ -1,5 +1,3 @@
-# bwb reviwed
-
 qc_retention_table_df <- chem_screen_excluded_imgs |>
   dplyr::mutate(
     treatment = as.character(treatment),

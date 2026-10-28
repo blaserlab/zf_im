@@ -1,5 +1,3 @@
-# bwb reviewed.
-
 # CHOSEN_CUTOFF is defined once in R/globals.R (shared with
 # own_db_hw_scatter.R).
 

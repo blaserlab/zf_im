@@ -1,5 +1,3 @@
-#bwb reviewed
-
 make_f1_boxplot_multi_best_vertical <- function(
     model_list,
     short_dataset_map,

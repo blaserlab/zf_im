@@ -167,7 +167,6 @@ inference_latency_f1_scatter_plot <- ggplot(
     legend.position = "top",
     legend.direction = "horizontal",
     legend.title = element_text(size = 7.5, face = "bold"),
-    # plot.margin = margin(t = 0, r = 22, b = 2, l = 4, unit = "pt")
   ) +
   cowplot::panel_border()
 

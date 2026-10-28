@@ -1,5 +1,3 @@
-# bwb reviewed
-
 # Component order (stack/legend order) is defined by the names of this vector
 component_colors <- c(
   "CHT segmentation" = "#611A3F",

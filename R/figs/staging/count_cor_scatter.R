@@ -1,5 +1,3 @@
-# brad reviewed
-
 dataset_source_cols <- c(
   "chem_screen" = "#B8860B",
   "keyence" = "#E41A1C"

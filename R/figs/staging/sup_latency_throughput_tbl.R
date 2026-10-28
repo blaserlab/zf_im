@@ -1,5 +1,3 @@
-# bwb reviewed
-
 normalize_latency_strategy <- function(x) {
   x_chr <- as.character(x)
   x_norm <- tolower(trimws(x_chr))
@@ -433,7 +431,7 @@ own_method_latency_sgl_img <- own_method_latency_df |>
   )
 
 # best_gen_sgl_img_latency_df is also used by latency_sgl_img_f1_scatter.R,
-# so it is defined once in R/global_objects.R.
+# so it is defined once in R/globals.R.
 
 lat_shared_cols <- intersect(names(own_method_latency_sgl_img), names(best_gen_sgl_img_latency_df))
 
@@ -443,7 +441,7 @@ latency_sgl_img_comb <- dplyr::bind_rows(
 )
 
 # best_own_method_throughput and best_gen_throughput_df are also used by
-# latency_sgl_img_f1_scatter.R, so they are defined once in R/global_objects.R.
+# latency_sgl_img_f1_scatter.R, so they are defined once in R/globals.R.
 
 tp_shared_cols <- intersect(names(best_own_method_throughput), names(best_gen_throughput_df))
 

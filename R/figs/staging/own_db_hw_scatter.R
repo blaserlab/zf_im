@@ -1,5 +1,3 @@
-## bwb reviweed
-
 # scatter plot of HW of own datasets #### -----------------------
 
 # CHOSEN_CUTOFF is defined once in R/globals.R (shared with cht_cutoff.R).

@@ -1,5 +1,3 @@
-# bwb reviewed
-
 # Load collected U-Net metadata and create the combined gt settings table.
 #
 # This script has no Python or reticulate dependency. It expects the .Rda

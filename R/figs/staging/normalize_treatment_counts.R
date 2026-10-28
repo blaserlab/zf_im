@@ -1,5 +1,3 @@
-# bwb reviewed
-
 # Ibrutinib dose-response plot normalized to its untreated HSPC abundance.
 #
 # Normalization: each score is expressed as % of ibrutinib's mean untreated

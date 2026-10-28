@@ -9,8 +9,7 @@ palette_name = "Dark2"
 
 # shared config -------------------------------------------------------------
 # max image dimension (px) used to split "normal" vs. oversized chem_screen
-# images; shared by cht_cutoff.R and own_db_hw_scatter.R (previously
-# duplicated independently in both scripts).
+# images; shared by cht_cutoff.R and own_db_hw_scatter.R.
 CHOSEN_CUTOFF <- 2048
 
 # graphical parameters ####
@@ -35,8 +34,6 @@ theme_set(
       plot.title = element_text(size = title_fontsize, face = "bold"),
       plot.subtitle = element_text(size = subtitle_fontsize),
       plot.caption = element_text(size = caption_fontsize),
-      # plot.margin = margin(1.5, 1.5, 1.5, 1.5),
-      # panel.spacing = unit(0.4, "lines"),
       legend.key.size = unit(0.7, "lines"),
       legend.spacing.y = unit(0.2, "lines"),
       strip.background = element_blank()
@@ -236,23 +233,21 @@ rm(val_roots)
 # gpu_cost_summaries.R for the derivation logic.
 
 # ---- used by f1_across_variants_upd.R's deliverable plot and by
-#      latency_sgl_img_f1_scatter.R (left as-is; see comment there) ----
+#      latency_sgl_img_f1_scatter.R ----
 #
 # plot_metrics_tbl comes from the data package. variant_metrics_tbl_scale is
 # an intermediate step toward plot_metrics_tbl in the data package's
 # inst/data-raw/plot_metrics_tbl.R, but (unlike the other intermediates in
 # that derivation) it is *also* consumed directly by
-# gpu_combined_cost_barplot.R's generalist_f1_df -- missed in the original
-# lineage review, since the pre-refactor global_objects.R's rm() call did not
-# actually remove it. Recomputed here rather than added as a second data
-# package export, since it's cheap and gen_comp_pw_full_img_met_df is already
-# attached directly.
+# gpu_combined_cost_barplot.R's generalist_f1_df. Recomputed here rather than
+# added as a second data package export, since it's cheap and
+# gen_comp_pw_full_img_met_df is already attached directly.
 variant_metrics_tbl_scale <- gen_comp_pw_full_img_met_df |>
   dplyr::filter(variant %in% variants, method != "interhuman") |>
   dplyr::mutate(plot_variant = variant)
 
 # ---- used by sup_latency_throughput_tbl.R's own tables and by
-#      latency_sgl_img_f1_scatter.R (left as-is; see comment there) ----
+#      latency_sgl_img_f1_scatter.R ----
 #
 # best_gen_sgl_img_latency_df, best_own_method_throughput, and
 # best_gen_throughput_df come from the data package.

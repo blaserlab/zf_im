@@ -1,5 +1,3 @@
-# bwb reviewed
-
 filtered_metrics <- own_hspc_metrics_all |>
   dplyr::filter(learning_rate == 0.0005,
                 aug_type == "original",

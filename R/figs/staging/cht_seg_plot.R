@@ -1,5 +1,3 @@
-# bwb reviewed
-
 plot_cht_results_multi <- function(
     data_obj,
     metric_lab_map = c(

@@ -1,5 +1,3 @@
-# brad reviewed
-
 # Training cost (GPU-GB-hours) for every generalist method/dataset/input-type,
 # shown on a log10 scale relative to the U-Net pipeline's own training cost
 # (HSPC segmentation training + whatever CHT segmentation training it needs).
@@ -178,9 +176,6 @@ gpu_cost_barplot <- ggplot(plot_df, aes(x = x_pos, y = plot_y, fill = input_type
     legend.spacing.x = unit(5, "pt"),
     axis.text.y = element_text(size = 7),
     axis.title.y = element_text(size = 8),
-    # strip.text.x = element_text(size = 12, face = "bold", margin = margin(b = 4)),
-    # panel.spacing.x = unit(5, "pt"),
-    # plot.margin = margin(t = 0, r = 14, b = 2, l = 4, unit = "pt")
   ) +
   theme_x30 +
   cowplot::panel_border()

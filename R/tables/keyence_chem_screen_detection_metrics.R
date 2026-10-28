@@ -1,8 +1,8 @@
 # Per-image and overall detection-agreement tables for the keyence and
 # chem_screen annotation sets (interhuman agreement comparisons).
 #
-# Moved out of R/globals.R: not currently consumed by any figure/table
-# script, but kept as potentially useful tabular summaries.
+# Not currently consumed by any figure/table script; kept as potentially
+# useful tabular summaries.
 
 safe_div <- function(num, den) {
   ifelse(den == 0, NA_real_, num / den)

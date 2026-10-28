@@ -1,7 +1,7 @@
 
 
 # inf_dataset_map / inf_dataset_order are also used by generalist_inf_best.R
-# and sup_generalist_inf.R, so they are defined once in R/global_objects.R.
+# and sup_generalist_inf.R, so they are defined once in R/globals.R.
 
 scale_palette_name <- "Dark2"
 metric_x_limits <- c(0, 0.8)
@@ -41,7 +41,7 @@ get_rel_scale_colors <- function(x, palette_name = "Dark2") {
 # stardist_summary / cellpose_sam_summary / ms_summary (and the underlying
 # stardist_res / cellpose_sam_res / ms_sam_res, plus the
 # summarise_and_get_best_run_df() helper that builds them) are also used by
-# sup_generalist_inf.R, so they are defined once in R/global_objects.R.
+# sup_generalist_inf.R, so they are defined once in R/globals.R.
 
 plot_generalist_inf_allpoints_star_best <- function(
     stardist_summary,
