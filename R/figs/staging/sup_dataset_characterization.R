@@ -55,11 +55,6 @@ main <- function() {
         ),
         "Opera Phenix"
       ),
-      magnification = dplyr::if_else(
-        dataset_name == "Opera Phenix",
-        "20x",
-        magnification
-      ),
       dataset_label = sprintf(
         paste0(
           "<b><i>%s</i></b><br>",

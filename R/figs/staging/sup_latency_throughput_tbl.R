@@ -223,7 +223,8 @@ main <- function() {
           )
         ),
 
-        method_lab_one_line = gsub("\n", " ", method_lab),
+        # A break after a hyphen (e.g. "Cellpose-\nSAM") must not become a space
+        method_lab_one_line = gsub("\n", " ", gsub("-\n", "-", method_lab)),
 
         dataset_lab = dplyr::recode(
           dataset_name,
@@ -413,7 +414,7 @@ main <- function() {
         ),
         decimals = 2
       ) |>
-      gt::fmt_missing(
+      gt::sub_missing(
         columns = gt::everything(),
         missing_text = "—"
       )

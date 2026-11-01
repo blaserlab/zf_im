@@ -89,7 +89,7 @@ main <- function() {
     case_when(
       is.na(x0) | x0 == "" | x0 == "NA" ~ NA_character_,
       str_detect(x0, regex("patch|patchwise", ignore_case = TRUE)) ~ "CHT + patch",
-      str_detect(x0, regex("cht_crop|crop_by_cht", ignore_case = TRUE)) ~ "CHT crop",
+      str_detect(x0, regex("^cht$|cht_crop|crop_by_cht", ignore_case = TRUE)) ~ "CHT crop",
       str_detect(x0, regex("full", ignore_case = TRUE)) ~ "Full image",
       str_detect(x0, regex("large", ignore_case = TRUE)) ~ "Large full image",
       str_detect(x0, regex("cht_seg", ignore_case = TRUE)) ~ "CHT localization",

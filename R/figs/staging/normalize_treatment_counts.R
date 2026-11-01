@@ -11,22 +11,6 @@ main <- function() {
 
   # ---- data prep ---------------------------------------------------------
   ibrutinib_treated_points <- chem_screen_treatment_counts_df |>
-    mutate(
-      concentration   = as.numeric(concentration),
-      treatment_clean = str_to_lower(treatment),
-      tp              = as.numeric(tp),
-      fp              = as.numeric(fp),
-      model_count     = tp + fp
-    ) |>
-    select(
-      root_name,
-      model_treatment,
-      treatment,
-      treatment_clean,
-      concentration,
-      mcherry_score,
-      model_count
-    ) |>
     pivot_longer(
       cols      = c(mcherry_score, model_count),
       names_to  = "score_type",
@@ -141,9 +125,6 @@ main <- function() {
   closest_ibrutinib_examples_nonzero_reps <- chem_screen_treatment_counts_df |>
     filter(model_treatment == "ibrutinib") |>
     mutate(
-      concentration = as.numeric(concentration),
-      treatment_clean = str_to_lower(treatment),
-      model_count = as.numeric(tp) + as.numeric(fp),
       dose_group = case_when(
         treatment_clean == "untreated" | concentration == 0 ~ "untreated",
         near(concentration, 3.333, tol = 0.01) ~ "3.333",
@@ -172,8 +153,6 @@ main <- function() {
       model_count,
       mean_model_count,
       abs_diff_from_mean,
-      tp,
-      fp,
       mcherry_score
     )
 
