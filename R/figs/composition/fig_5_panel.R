@@ -6,7 +6,7 @@ make_fig_5 <- function(source_all_figs = TRUE) {
   }
 
   fig_5_panel <- plot_grid(
-    ibrutinib_drc_plot,
+    ibrutinib_drc_res$plot,
     NULL,
     none_start_uw_ablation_plot,
     NULL,

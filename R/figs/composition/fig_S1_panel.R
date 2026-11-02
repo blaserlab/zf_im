@@ -21,7 +21,7 @@ make_sup_cht_train <- function(source_all_figs = TRUE) {
     rel_widths = c(2, 1)
   )
 
-  mysave(sup_cht_train, w = 7.5, h = 9.75)
+  mysave(sup_cht_train, w = 7.5, h = 9.25)
 }
 
 make_sup_cht_train()

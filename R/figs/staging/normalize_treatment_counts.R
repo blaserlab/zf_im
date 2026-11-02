@@ -89,16 +89,26 @@ main <- function() {
   # group_modify passes only non-key columns in `df`; keys (model_treatment,
   # score_type) are in `keys`. Pass `df` directly -- it already contains exactly
   # that group's rows.
-  ibrutinib_curve_predictions <- ibrutinib_treated_points |>
-    group_by(model_treatment, score_type) |>
-    group_modify(function(df, keys) {
-      predict_dr4pl_response_curve(
-        fit        = fit_dr4pl_response_curve(fit_df = df),
+  ibrutinib_fits <- ibrutinib_treated_points |>
+    nest(data = -c(model_treatment, score_type)) |>
+    mutate(fit = map(data, \(df) fit_dr4pl_response_curve(fit_df = df)))
+
+  ibrutinib_curve_predictions <- ibrutinib_fits |>
+    mutate(
+      pred = map2(fit, data, \(fit, df) predict_dr4pl_response_curve(
+        fit        = fit,
         dose_range = range(df$concentration, na.rm = TRUE),
         n          = 200
-      )
-    }) |>
-    ungroup()
+      ))
+    ) |>
+    select(model_treatment, score_type, pred) |>
+    unnest(pred)
+
+  # dr4pl theta[2] is the dose at the midpoint between the fitted upper and
+  # lower asymptotes (reported as IC50 by dr4pl; the ED50 here), in uM.
+  ibrutinib_ed50 <- ibrutinib_fits |>
+    mutate(ed50_uM = map_dbl(fit, \(fit) unname(coef(fit)[2]))) |>
+    select(model_treatment, score_type, ed50_uM)
 
   # ---- predictions and summary calculations ----------------------------------
   ibrutinib_response_summary <- ibrutinib_treated_points |>
@@ -220,10 +230,9 @@ main <- function() {
     theme(legend.position = "top") +
     theme_x30
 
-  return(ibrutinib_drc_plot)
+  return(list(plot = ibrutinib_drc_plot, ed50 = ibrutinib_ed50))
 }
 
-ibrutinib_drc_plot <- main()
-ibrutinib_drc_plot
+ibrutinib_drc_res <- main()
 
 rm(main)
