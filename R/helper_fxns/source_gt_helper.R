@@ -115,10 +115,13 @@ save_table_outputs <- function(
       table.margin.left = gt::px(0),
       table.margin.right = gt::px(0),
 
-      # Tighter line spacing for PNG/PDF
+      # Tighter line spacing for PNG/PDF. gt sets overflow-x: hidden on cells,
+      # which makes overflow-y compute to auto; with line-height 1.0 Chromium
+      # then draws scroll arrows in each cell and clips descenders.
       table.additional_css = paste0(
         "tbody td, tbody th {",
         "line-height: 1.0;",
+        "overflow: visible !important;",
         "}"
       )
     ) |>
