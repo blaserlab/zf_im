@@ -61,8 +61,6 @@ margin_spacer_right <- function(x) {
   }
 }
 
-options(Biostrings.coloring = F)
-
 update_geom_defaults("point", list(size = 1.3, stroke = 0.25))
 update_geom_defaults("line",  list(linewidth = 0.4))
 update_geom_defaults("segment", list(linewidth = 0.4))
@@ -169,7 +167,7 @@ input_type_order <- c("full_img", "cht_crop", "patchwise")
 input_type_label_map <- c(full_img = "Full-img", cht_crop = "CHT crop", patchwise = "CHT+Patch")
 
 loss_color_map <- setNames(
-  brewer.pal(4, "Dark2"),
+  RColorBrewer::brewer.pal(4, "Dark2"),
   c("tversky", "soft_dice", "weighted_bce", "dice_bce")
 )
 
@@ -275,10 +273,9 @@ ms_summary <- ms_sam_res$summary_df
 #
 # met_summary_gen_swp and own_met_summary come from the data package.
 
-## source local configs
-
+# Default export directories. R/local_configs.R can override either destination.
+figs_out <- here::here("outputs", "figures")
+tables_out <- here::here("outputs", "tables")
 if (fs::file_exists(here::here("R", "local_configs.R"))) {
   source(here::here("R", "local_configs.R"))
-} else {
-  fs::file_create(here::here("R", "local_configs.R"))
 }

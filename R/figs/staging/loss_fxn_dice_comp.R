@@ -59,7 +59,7 @@ main <- function() {
     ))) +
     theme(
       legend.position    = "top",
-      legend.text        = element_markdown(),
+      legend.text        = ggtext::element_markdown(),
       legend.key         = element_blank(),
       legend.key.width   = unit(0, "cm"),
       legend.spacing.x   = unit(0.05, "cm"),

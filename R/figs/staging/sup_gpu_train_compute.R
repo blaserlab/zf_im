@@ -483,12 +483,12 @@ main <- function() {
     display_tbl <- build_training_compute_table_data(summary_tbl)
 
     display_tbl |>
-      gt(
+      gt::gt(
         groupname_col = "group_header",
         rowname_col = "row_stub"
       ) |>
-      tab_stubhead(label = "Component/input") |>
-      cols_label(
+      gt::tab_stubhead(label = "Component/input") |>
+      gt::cols_label(
         patch_size_or_input_dim = "Input size",
         upscale_factor = "Scale",
         batch_size = "Batch",
@@ -505,7 +505,7 @@ main <- function() {
         disk_burden_gb = "Disk (GB)",
         gpu_class = "GPU class"
       ) |>
-      tab_spanner(
+      gt::tab_spanner(
         label = "Model/input",
         columns = c(
           patch_size_or_input_dim,
@@ -514,7 +514,7 @@ main <- function() {
           trainable_parameters
         )
       ) |>
-      tab_spanner(
+      gt::tab_spanner(
         label = "Training duration",
         columns = c(
           epochs_ran,
@@ -523,7 +523,7 @@ main <- function() {
           time_to_best_hours
         )
       ) |>
-      tab_spanner(
+      gt::tab_spanner(
         label = "Resource use",
         columns = c(
           mean_gpu_vram_gb_weighted,
@@ -535,7 +535,7 @@ main <- function() {
           gpu_class
         )
       ) |>
-      fmt_number(
+      gt::fmt_number(
         columns = c(
           batch_size,
           epochs_ran,
@@ -543,7 +543,7 @@ main <- function() {
         ),
         decimals = 0
       ) |>
-      fmt_number(
+      gt::fmt_number(
         columns = c(
           upscale_factor,
           wall_time_hours,
@@ -557,12 +557,12 @@ main <- function() {
         ),
         decimals = 2
       ) |>
-      fmt_number(
+      gt::fmt_number(
         columns = trainable_parameters,
         decimals = 0,
         use_seps = TRUE
       ) |>
-      sub_missing(
+      gt::sub_missing(
         columns = everything(),
         missing_text = "—"
       )

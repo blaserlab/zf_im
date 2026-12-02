@@ -12,4 +12,4 @@ inst/data-raw/regenerated_git_commands.R
 *.png
 *.pdf
 AGENTS.md
-R/local_configs.R
+/outputs/

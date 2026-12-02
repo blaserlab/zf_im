@@ -1,155 +1,81 @@
-# `zf_im`: manuscript figures and tables
+# Reproduce the zebrafish CHT cell-counting figures
 
-`zf_im` is an R project (not an installable package) containing the R analysis and reporting code used to generate figures and tables for the zebrafish CHT cell-counting manuscript. Related repositories provide:
+This R project regenerates the computational panels of manuscript Figures 2–6 and Supplementary Figures S1–S2 from the processed data. Each PDF preserves the manuscript layout, including spaces for microscopy images and artwork added during figure assembly. Figure 1 is assembled separately. The figure build requires neither raw images nor model weights.
 
--   [zf_cht_cell_counter](https://github.com/blaserlab/zf_cht_cell_counter): the core cell-counting pipeline.
+## 1. Get the code and processed data
 
--   [zf_cht_cell_counter_project](https://github.com/blaserlab/zf_cht_cell_counter_project): model training, generalist model benchmarking, and inference workflows.
+Extract the manuscript review bundle. It contains the `zf_im/` project and the matching **`zfcht.cellcounter.datapkg_0.0.0.9047.tar.gz`** alongside it. If you received only the Git checkout, request this exact tarball from the corresponding author at bradley.blaser@osumc.edu. The data-package source checkout links to lab storage. The tarball contains the 49 datasets used by the analysis and related reporting workflows.
 
--   [zfcht.cellcounter.datapkg](https://github.com/blaserlab/zfcht.cellcounter.datapkg): curated analysis objects used in manuscript reporting.
+Open `zf_im/zf_im.Rproj` in RStudio, or start a fresh R session in the directory containing `zf_im.Rproj`. Run the following commands from that directory. The build was tested on Linux with R 4.6.2 and `projectData` 0.1.0.
 
-The current manuscript outputs are defined by:
+## 2. Install the figure dependencies and the data package
 
--   `R/figs/composition/` for main and supplementary figures; and
+Run once in R. The figure packages come from CRAN and Bioconductor. For Figure 4, use an R 4.6 installation with the corresponding Bioconductor release. [SummarizedHeatmap installation instructions](https://bioconductor.org/packages/release/bioc/html/SummarizedHeatmap.html)
 
--   `R/tables/` for supplementary tables.
+```r
+install.packages(c(
+  "BiocManager", "projectData", "cowplot", "dplyr", "dr4pl", "fs", "ggplot2",
+  "ggtext", "here", "patchwork", "purrr", "RColorBrewer", "readr", "scales",
+  "stringr", "tibble", "tidyr"
+), repos = "https://cloud.r-project.org")
+BiocManager::install("SummarizedHeatmap", ask = FALSE, update = FALSE)
 
-`R/make_all_figs.R` sources every figure composition script, and `R/make_all_tables.R` sources every `R/tables/sup_table_*.R` script.
+# If you saved the tarball elsewhere, change this path.
+tarball <- "../zfcht.cellcounter.datapkg_0.0.0.9047.tar.gz"
+install.packages(tarball, repos = NULL, type = "source")
 
-## Repository structure
-
-``` text
-zf_im/
-├── R/
-│   ├── dependencies.R               # R packages and data-package installation/attachment
-│   ├── globals.R                    # shared themes, labels, palettes, and analysis config;
-│   │                                #   also sources the saving helpers (mysave, save_table_outputs)
-│   ├── local_configs.R              # output paths/settings; git-ignored; change for your own paths
-│   ├── make_all_figs.R              # sources every figure composition script
-│   ├── make_all_tables.R            # sources every sup_table_*.R script
-│   ├── figs/
-│   │   ├── composition/             # multipanel figure assembly scripts
-│   │   └── staging/                 # analysis and panel-building scripts
-│   ├── tables/                      # supplementary table scripts (sup_table_*.R) and
-│   │                                #   supporting table utilities
-│   └── helper_fxns/                 # saving and plotting helpers (mysave, deliver_file,
-│                                    #   save_table_outputs, stack_aligned, ...)
-├── library_catalogs/                # package-library snapshots from analysis systems
-└── zf_im.Rproj                      # RStudio project
-```
-
-### How the manuscript build is organized
-
-The scripts form three layers:
-
-1.  **Staging scripts** in `R/figs/staging/` transform data-package objects into individual plots or `gt` tables.
-2.  **Composition scripts** in `R/figs/composition/` (figures) and `R/tables/` (tables) source the staging scripts they need, arrange or format the resulting objects, and save the finished output.
-3.  **Shared setup** in `R/dependencies.R`, `R/globals.R`, and `R/helper_fxns/` provides packages, data, styling, and export helpers.
-
-The composition and table scripts are the source of truth for the manuscript as it currently stands. Staging scripts should normally be reached through them rather than run as an independent batch.
-
-## Current manuscript outputs
-
-### Figures
-
-`R/figs/composition/` contains the composition scripts for main Figures 2-6 and the supplementary CHT-training (`sup_cht_train.R`) and HSPC-training (`sup_hspc_train.R`) figures. Each script defines a `make_*()` function, sources its required staging panels, builds the final layout, and calls `mysave()`.
-
-### Tables
-
-`R/tables/` contains Supplementary Tables S1-S5 and S7-S11 as `sup_table_*.R` scripts. Each defines and calls a `make_sup_table_*()` function that sources its staging script(s) and calls `save_table_outputs()`. Supplementary Table S6 is intentionally absent: it was built in Excel.
-
-`R/tables/` also holds two supporting scripts that are not part of the `sup_table_*` build: `sup_gen_train_hyperparam_table.R` (extracts generalist-model training settings) and `keyence_chem_screen_detection_metrics.R` (interhuman detection-agreement summaries, not currently used by any figure or table).
-
-Output destinations (`figs_out`, `tables_out`) may be a local directory or an rclone remote (e.g. `myremote:path/to/dir`); see `R/helper_fxns/deliver_file.R`.
-
-By default, tables are saved as Word (`.docx`) and PNG through `default_gt_formats` in `R/globals.R`.
-
-## Data dependency
-
-The curated datasets used here are maintained separately in the [`zfcht.cellcounter.datapkg`](https://github.com/blaserlab/zfcht.cellcounter.datapkg) repository. Keeping the data package separate from this repository makes the division of responsibility explicit:
-
--   the **data-package repository** owns curated data objects; and
--   **`zf_im`** owns manuscript analyses, visual styling, figure composition, and table export.
-
-`R/dependencies.R` installs the data package with `blaseRtemplates::install_one_package("zfcht.cellcounter.datapkg")` (the latest cached version; a commented alternative installs from a tarball with `pak::pak()`), then attaches its objects with `projectData::data_attach()`. On another system, install the data package yourself (see below) and adjust that section of `R/dependencies.R`. The data objects must be attached before `R/globals.R` evaluates its analysis-wide derived objects.
-
-### Installing the data package from GitHub
-
-If the data package is not already installed, install it directly from the linked GitHub repository with `remotes`:
-
-``` r
-install.packages("remotes") # needed only if remotes is not already installed
-remotes::install_github("blaserlab/zfcht.cellcounter.datapkg")
-```
-
-After installing the data package, individual datasets can be loaded with:
-
-``` r
-library(zfcht.cellcounter.datapkg)
-
-data(
-  "full_pipeline_validation_inst_metrics",
-  package = "zfcht.cellcounter.datapkg"
+pkg <- "zfcht.cellcounter.datapkg"
+stopifnot(
+  as.character(packageVersion(pkg)) == "0.0.0.9047",
+  "full_pipeline_validation_inst_metrics" %in% utils::data(package = pkg)$results[, "Item"]
 )
 ```
 
-## Reproducing the manuscript outputs
+The SHA-256 of the manuscript data tarball is `bcf00529978f585604188e41b73ac6a2247cd64e8d71f890d9e7e1b6eb895e76`.
 
-### 1. Open the project
+## 3. Attach the data and generate the figures
 
-Open `zf_im.Rproj`. Composition and staging scripts use paths relative to the project root.
+From a fresh R session in the project root, run this block in order.
 
-### 2. Prepare dependencies and data
-
-Install the packages loaded by `R/dependencies.R` (including the lab packages `blaseRtools`, `blaseRdata`, `blaseRtemplates`, `projectData`, and `SummarizedHeatmap`) and install the separate data package. The files in `library_catalogs/` record the package environments used on the original analysis systems and can be consulted when exact package versions are needed.
-
-### 3. Set local output paths
-
-At the end of configuration, `R/globals.R` sources the git-ignored file `R/local_configs.R` if it exists. Create it and define machine-specific output destinations there so they do not enter version control (a local directory or an rclone remote):
-
-``` r
-figs_out <- "/absolute/path/to/manuscript/figures"
-tables_out <- "/absolute/path/to/manuscript/tables"
-```
-
-## Generating and saving outputs
-
-### 4. Run the build
-
-From the repository root, load the shared setup, then run the figure compositions:
-
-``` r
-source("R/dependencies.R")
-source("R/globals.R")
-
-# all figures
+```r
+source("R/dependencies.R")  # Loads plotting packages and attaches the data collection.
+source("R/globals.R")       # Sets themes, derives shared objects and loads the save helpers.
+set.seed(1)                 # Makes the jittered point positions repeatable across full builds.
 source("R/make_all_figs.R")
-
-# all tables
-source("R/make_all_tables.R")
+list.files(figs_out, pattern = "[.]pdf$")
 ```
 
-The setup scripts
+The first line runs `projectData::data_attach("zfcht.cellcounter.datapkg", replace = TRUE)`. This makes the installed datasets available by name before `R/globals.R` uses them. To inspect a dataset after setup, run `head(full_pipeline_validation_inst_metrics)`.
 
-1.  load packages and data through `R/dependencies.R`; and
-2.  apply global and local configuration from `R/globals.R`, which also loads the export helpers `mysave()` and `save_table_outputs()`.
+Seven PDFs are written to **`outputs/figures/`**. To rebuild only one figure, run the first three setup lines above, then source its script from the table below.
 
-Composition scripts save their products as they are sourced, so these calls do not return an R object. Finished files appear under `figs_out` and `tables_out`.
+| Manuscript figure | Computational content | Script under `R/figs/composition/` | Output PDF |
+|---|---|---|---|
+| 2 | Generalist model performance and image rescaling | `fig_2_panel.R` | `fig_2_panel.pdf` |
+| 3 | CHT segmentation, cell detection and count agreement | `fig_3_panel.R` | `fig_3_panel.pdf` |
+| 4 | Dataset similarity and F1 across preprocessing variants | `fig_4_panel.R` | `fig_4_panel.pdf` |
+| 5 | Ibrutinib dose response and performance on an external dataset | `fig_5_panel.R` | `fig_5_panel.pdf` |
+| 6 | GPU cost and inference latency versus F1 | `fig_6_panel.R` | `fig_6_panel.pdf` |
+| S1 | Image dimensions and the CHT preprocessing cutoff | `fig_S1_panel.R` | `sup_cht_train.pdf` |
+| S2 | Training loss, instance diameter and inference timing | `fig_S2_panel.R` | `sup_hspc_train.pdf` |
 
-## Want to recreate one output?
+For example, `source("R/figs/composition/fig_3_panel.R")` rebuilds Figure 3. Composition scripts call the panel-building scripts in `R/figs/staging/` and the exporters in `R/helper_fxns/`. The historical package inventories in `library_catalogs/` describe the original analysis machines.
 
-Run the shared setup above (`R/dependencies.R` and `R/globals.R`), then source the relevant script:
+## Optional supplementary tables
 
-``` r
-# Rebuild only manuscript Figure 3
-source("R/figs/composition/fig_3_panel.R")
+Tables S1–S5 and S7–S11 use additional packages. Install these once. Word export uses Pandoc (bundled with RStudio), and PNG export requires Chrome or Chromium accessible to `webshot2`. If browser discovery fails, set `CHROMOTE_CHROME` to the full path of the browser executable.
 
-# Or rebuild only Supplementary Table S1
-source("R/tables/sup_table_1.R")
+```r
+install.packages(c("gt", "officer", "rmarkdown", "webshot2"),
+                 repos = "https://cloud.r-project.org")
 ```
 
-To change a figure or table, follow the composition or table script to the staging script(s) it sources. Shared manuscript appearance (fonts, palette, labels, method ordering) belongs in `R/globals.R`; reusable export behavior belongs in `R/helper_fxns/`.
+After sourcing `R/dependencies.R` and `R/globals.R`, run `source("R/make_all_tables.R")`. The build writes 12 Word files and 12 PNGs to `outputs/tables/`, including S3a–c. To rebuild a single table, source its script, for example `source("R/tables/sup_table_1.R")`. Table S6 was prepared in Excel.
 
-## Scope
+To change either output location, define `figs_out` or `tables_out` in an optional `R/local_configs.R` before sourcing `R/globals.R`. The defaults work in a clean checkout. The export helpers also accept configured rclone destinations.
 
--   Generated PDFs and PNGs, `R/local_configs.R`, and `.rda` files are ignored by Git. Dataset ordering and color objects live in, and are reproducible from, the companion data package.
+## Related repositories
+
+- Processed-data documentation and preparation scripts. [zfcht.cellcounter.datapkg](https://github.com/blaserlab/zfcht.cellcounter.datapkg)
+- Cell counting on new microscopy images. [zf_cht_cell_counter](https://github.com/blaserlab/zf_cht_cell_counter)
+- Model training and benchmarking. [zf_cht_cell_counter_project](https://github.com/blaserlab/zf_cht_cell_counter_project)

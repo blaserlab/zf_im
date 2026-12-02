@@ -1,41 +1,20 @@
-# package loading ----------------------------------------------------
+# Packages used by the manuscript scripts.
+suppressPackageStartupMessages({
+  library(ggplot2)
+  library(dplyr)
+  library(tidyr)
+  library(tibble)
+  library(purrr)
+  library(stringr)
+  library(cowplot)
+})
 
-suppressPackageStartupMessages(library("conflicted"))
-suppressPackageStartupMessages(library("blaseRtools"))
-suppressPackageStartupMessages(library("blaseRdata"))
-suppressPackageStartupMessages(library("tidyverse"))
-suppressPackageStartupMessages(library("cowplot"))
-suppressPackageStartupMessages(library("RColorBrewer"))
-suppressPackageStartupMessages(library("ggtext"))
-suppressPackageStartupMessages(library("fs"))
-suppressPackageStartupMessages(library("gt"))
-suppressPackageStartupMessages(library("projectData"))
-suppressPackageStartupMessages(library("SummarizedHeatmap"))
-
-
-# conflicts ---------------------------------------------------------------
-# resolve conflicting function names here
-
-conflict_prefer("filter", "dplyr")
-conflict_prefer("lag", "dplyr")
-conflict_prefer("select", "dplyr")
-conflict_prefer("rename", "dplyr")
-conflict_prefer("filter", "dplyr")
-conflict_prefer("count", "dplyr")
-conflict_prefer("setdiff", "base")
-conflict_prefer("intersect", "base")
-conflict_prefer("first", "dplyr")
-conflict_prefer("slice", "dplyr")
-conflict_prefer("path", "fs")
-conflicted::conflicts_prefer(cowplot::align_plots)
-
-
-# install the data package -----------------------------
-blaseRtemplates::install_one_package("zfcht.cellcounter.datapkg")
-
-# alternatively install with ----------------------------
-# pak::pak("<path/to/tarball>")
-
-# attach data to your session -------------------------
-data_attach("zfcht.cellcounter.datapkg", replace = TRUE)
-data_collections()
+# Attach the processed manuscript data before globals.R derives shared objects.
+if (!requireNamespace("zfcht.cellcounter.datapkg", quietly = TRUE)) {
+  stop(
+    "Install zfcht.cellcounter.datapkg from the manuscript data tarball ",
+    "as described in README.md, then source R/dependencies.R again.",
+    call. = FALSE
+  )
+}
+projectData::data_attach("zfcht.cellcounter.datapkg", replace = TRUE)

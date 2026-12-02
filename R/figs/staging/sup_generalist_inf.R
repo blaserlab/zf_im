@@ -162,31 +162,31 @@ main <- function() {
     )
 
   microsam_param_gt <- microsam_tested_values_clean |>
-    gt() |>
-    fmt_markdown(columns = -c(Model, Dataset, `Tested parameter combinations`)) |>
-    tab_options(
-      table.font.size = px(11),
-      data_row.padding = px(4),
+    gt::gt() |>
+    gt::fmt_markdown(columns = -c(Model, Dataset, `Tested parameter combinations`)) |>
+    gt::tab_options(
+      table.font.size = gt::px(11),
+      data_row.padding = gt::px(4),
       column_labels.font.weight = "bold",
-      table.width = pct(100)
+      table.width = gt::pct(100)
     )
 
   stardist_param_gt <- stardist_tested_values_clean |>
-    gt() |>
-    fmt_markdown(columns = -c(Model, Dataset, `Tested parameter combinations`)) |>
-    tab_options(
-      table.font.size = px(11),
-      data_row.padding = px(4),
+    gt::gt() |>
+    gt::fmt_markdown(columns = -c(Model, Dataset, `Tested parameter combinations`)) |>
+    gt::tab_options(
+      table.font.size = gt::px(11),
+      data_row.padding = gt::px(4),
       column_labels.font.weight = "bold",
-      table.width = pct(100)
+      table.width = gt::pct(100)
     )
 
   cellpose_param_gt <- cellpose_tested_values_clean |>
-    gt() |>
-    fmt_markdown(columns = -c(Model, Dataset, `Tested parameter combinations`)) |>
-    tab_options(
+    gt::gt() |>
+    gt::fmt_markdown(columns = -c(Model, Dataset, `Tested parameter combinations`)) |>
+    gt::tab_options(
       column_labels.font.weight = "bold",
-      table.width = pct(100)
+      table.width = gt::pct(100)
     )
 
   return(list(

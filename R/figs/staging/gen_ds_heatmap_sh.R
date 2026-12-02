@@ -70,7 +70,7 @@ main <- function() {
 
   ## 3. assemble the SummarizedHeatmap -----------------------------------------
 
-  gen_ds_heatmap_sh <- SummarizedHeatmap(
+  gen_ds_heatmap_sh <- SummarizedHeatmap::SummarizedHeatmap(
     dataset_sim_mat,
     rowData = dataset_annot,
     colData = dataset_annot,
@@ -84,7 +84,7 @@ main <- function() {
     SummarizedHeatmap:::.setColClustering(as.dendrogram(dataset_hc), dataset_hc$order)
   validObject(gen_ds_heatmap_sh)
 
-  gen_ds_row_levels <- rownames(gen_ds_heatmap_sh)[rowOrder(gen_ds_heatmap_sh)]
+  gen_ds_row_levels <- rownames(gen_ds_heatmap_sh)[SummarizedHeatmap::rowOrder(gen_ds_heatmap_sh)]
 
   ## 4. per-image / per-cell QC metrics, reordered to match the heatmap -------
 
@@ -143,10 +143,10 @@ main <- function() {
   gen_ds_col_dend_gg <- local({
     grDevices::pdf(NULL)
     on.exit(grDevices::dev.off())
-    plotColDendro(gen_ds_heatmap_sh)
+    SummarizedHeatmap::plotColDendro(gen_ds_heatmap_sh)
   })
 
-  gen_ds_col_annot_gg <- plotColData(
+  gen_ds_col_annot_gg <- SummarizedHeatmap::plotColData(
     gen_ds_heatmap_sh,
     vars = c("Model trained on" = "membership_code"),
     palette = gen_ds_membership_pal
@@ -177,7 +177,7 @@ main <- function() {
       plot.background = element_rect(fill = "transparent", color = NA)
     )
 
-  gen_ds_main_gg <- plotHeatmapMain(
+  gen_ds_main_gg <- SummarizedHeatmap::plotHeatmapMain(
     gen_ds_heatmap_sh,
     # low == mid with midpoint pinned to the data minimum reproduces a plain
     # two-colour sequential gradient using plotHeatmapMain()'s diverging scale
