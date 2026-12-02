@@ -4,7 +4,7 @@ This R project regenerates the computational panels of manuscript Figures 2–6 
 
 ## 1. Get the code and processed data
 
-Extract the manuscript review bundle. It contains the `zf_im/` project and the matching **`zfcht.cellcounter.datapkg_0.0.0.9047.tar.gz`** alongside it. If you received only the Git checkout, request this exact tarball from the corresponding author at bradley.blaser@osumc.edu. The data-package source checkout links to lab storage. The tarball contains the 49 datasets used by the analysis and related reporting workflows.
+Extract the manuscript review bundle. It contains the `zf_im/` project and the matching **`zfcht.cellcounter.datapkg_1.0.0.tar.gz`** alongside it. If you received only the Git checkout, request this exact tarball from the corresponding author at bradley.blaser@osumc.edu. The data-package source checkout links to lab storage. The tarball contains the 49 datasets used by the analysis and related reporting workflows.
 
 Open `zf_im/zf_im.Rproj` in RStudio, or start a fresh R session in the directory containing `zf_im.Rproj`. Run the following commands from that directory. The build was tested on Linux with R 4.6.2 and `projectData` 0.1.0.
 
@@ -21,17 +21,17 @@ install.packages(c(
 BiocManager::install("SummarizedHeatmap", ask = FALSE, update = FALSE)
 
 # If you saved the tarball elsewhere, change this path.
-tarball <- "../zfcht.cellcounter.datapkg_0.0.0.9047.tar.gz"
+tarball <- "../zfcht.cellcounter.datapkg_1.0.0.tar.gz"
 install.packages(tarball, repos = NULL, type = "source")
 
 pkg <- "zfcht.cellcounter.datapkg"
 stopifnot(
-  as.character(packageVersion(pkg)) == "0.0.0.9047",
+  as.character(packageVersion(pkg)) == "1.0.0",
   "full_pipeline_validation_inst_metrics" %in% utils::data(package = pkg)$results[, "Item"]
 )
 ```
 
-The SHA-256 of the manuscript data tarball is `bcf00529978f585604188e41b73ac6a2247cd64e8d71f890d9e7e1b6eb895e76`.
+The SHA-256 of the manuscript data tarball is `2908b8a21f91e991bccef4482e062ddeeaf40c490705f85c5bbe2deae484ad6b`.
 
 ## 3. Attach the data and generate the figures
 
