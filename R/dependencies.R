@@ -1,5 +1,6 @@
 # Packages used by the manuscript scripts.
 suppressPackageStartupMessages({
+  library(conflicted)
   library(ggplot2)
   library(dplyr)
   library(tidyr)
@@ -8,6 +9,9 @@ suppressPackageStartupMessages({
   library(stringr)
   library(cowplot)
 })
+
+conflict_prefer("filter", "dplyr")
+conflict_prefer("lag", "dplyr")
 
 # Attach the processed manuscript data before globals.R derives shared objects.
 if (!requireNamespace("zfcht.cellcounter.datapkg", quietly = TRUE)) {

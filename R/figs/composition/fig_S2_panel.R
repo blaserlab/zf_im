@@ -22,7 +22,6 @@ make_sup_hspc_train <- function(source_all_figs = TRUE) {
     height = h
   ) +
     draw_plot_label(c("A", "B", "C", "D"), x = 0, y = label_y, size = 14)
-
   mysave(sup_hspc_train, w = w, h = h)
 }
 make_sup_hspc_train()

@@ -14,7 +14,7 @@ Run once in R. The figure packages come from CRAN and Bioconductor. For Figure 4
 
 ```r
 install.packages(c(
-  "BiocManager", "projectData", "cowplot", "dplyr", "dr4pl", "fs", "ggplot2",
+  "BiocManager", "projectData", "conflicted", "cowplot", "dplyr", "dr4pl", "fs", "ggplot2",
   "ggtext", "here", "patchwork", "purrr", "RColorBrewer", "readr", "scales",
   "stringr", "tibble", "tidyr"
 ), repos = "https://cloud.r-project.org")

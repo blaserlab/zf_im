@@ -20,7 +20,6 @@ make_fig_5 <- function(source_all_figs = TRUE) {
     axis = "lb"
   )
 
-
   mysave(fig_5_panel, w = 7.5, h = 9.75)
 }
 

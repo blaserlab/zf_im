@@ -13,7 +13,6 @@ make_fig_4 <- function(source_all_figs = TRUE) {
     rel_heights = c(2,1.5,1),
     labels = c("A", "B", "")
   )
-
   mysave(fig_4_panel, w = 7.5, h = 9.75)
 }
 

@@ -16,7 +16,6 @@ make_fig_6 <- function(source_all_figs = TRUE) {
       axis = "lr"
 
     )
-
   mysave(fig_6_panel, w = 7.5, h = 9.75)
 }
 

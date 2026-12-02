@@ -43,7 +43,6 @@ make_fig_3 <- function(source_all_figs = TRUE) {
     nrow = 3,
     rel_heights = c(2, 1.75, 1.75)
   )
-
   mysave(fig_3_panel, w = 7.5, h = 9.75)
 }
 
