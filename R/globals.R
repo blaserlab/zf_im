@@ -215,25 +215,26 @@ plot_metrics_tbl <- plot_metrics_tbl |>
       )
   )
 
-## unique rootskage's plot_metrics_tbl carries U-Net rows from a different run
-## selection; replace them with per-image test results of the tuning-selected
-## runs so every consumer (Fig. 4B, latency/F1 scatter) agrees.
-plot_metrics_tbl <- plot_metrics_tbl |>
-  filter(method != "own_method") |>
-  bind_rows(
-    best_current_own_runs |>
-      transmute(
-        file,
-        method = "own_method",
-        dataset,
-        plot_variant = "own_method",
-        f1
-      ) |>
-      mutate(
-        method = factor(method, levels = levels(plot_metrics_tbl$method)),
-        dataset = factor(dataset, levels = levels(plot_metrics_tbl$dataset))
-      )
-  )
+## Same for training cost: the packaged own_met_summary reflects the old
+## test-selected runs, so recompute it from the tuning-selected runs.
+own_met_summary <- own_hspc_runtime_all |>
+  filter(best_json_path %in% best_json_path_per_dataset) |>
+  summarise(
+    method = "own_method",
+    variant = "own_method",
+    total_epoch_seconds = sum(epoch_seconds),
+    gpu_gb_seconds = sum(epoch_seconds * gpu_vram_peak_gb),
+    gpu_gb_hours = gpu_gb_seconds / 3600,
+    mean_gpu_vram_gb_weighted = gpu_gb_seconds / total_epoch_seconds,
+    mean_train_param = mean(trainable_parameters),
+    .by = c(dataset, best_json_path)
+  ) |>
+  left_join(
+    best_current_own_runs |> summarise(mean_f1 = mean(f1), .by = best_json_path),
+    by = "best_json_path"
+  ) |>
+  select(method, variant, dataset, mean_f1, total_epoch_seconds, gpu_gb_seconds,
+         gpu_gb_hours, mean_gpu_vram_gb_weighted, mean_train_param)
 
 ## unique roots
 val_roots <- unique(full_img_ns_met_df$root_name)
