@@ -61,6 +61,12 @@ main <- function() {
         stringr::fixed("CD41-GFP flk-mCherry"),
         "cd41:GFP;kdrl:mCherry"
       ),
+      # Display-only correction; Keyence images were acquired at 10x
+      magnification = dplyr::if_else(
+        dataset_name == "Keyence",
+        "10x",
+        magnification
+      ),
       dataset_label = sprintf(
         paste0(
           "<b><i>%s</i></b><br>",
@@ -75,7 +81,12 @@ main <- function() {
 
   gt_sup_ds_character_table <- make_dataset_split_gt_table_from_data(
     table_data = combined_table_data,
-    metric_labels = dataset_characterization_df$metric_labels,
+    # Display-only relabel; the metric is pixels per annotated HSPC
+    metric_labels = replace(
+      dataset_characterization_df$metric_labels,
+      "cell_size_mean_sd",
+      "HSPC area (px\u00b2), mean \u00b1 SD"
+    ),
     show_metadata_columns =
       dataset_characterization_df$combined$show_metadata_columns
   )
