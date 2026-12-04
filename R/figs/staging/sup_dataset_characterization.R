@@ -55,6 +55,12 @@ main <- function() {
         ),
         "Opera Phenix"
       ),
+      # Display-only relabel; dataset identifiers in the data package are unchanged
+      dataset_name = stringr::str_replace_all(
+        dataset_name,
+        stringr::fixed("CD41-GFP flk-mCherry"),
+        "cd41:GFP;kdrl:mCherry"
+      ),
       dataset_label = sprintf(
         paste0(
           "<b><i>%s</i></b><br>",
