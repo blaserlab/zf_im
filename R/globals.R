@@ -178,20 +178,12 @@ loss_fxn_map <- c(
   'dice_bce' = 'Dice+BCE'
 )
 
-## runs everytime -- gets our best models per group
-best_json_path_per_dataset <- own_hspc_validation_all |>
-  filter(inst_seg_type == "fps") |>
-  filter(abs(threshold - 0.5) < 1e-3) |>
-  mutate(
-    recall = if_else(tp + fn == 0, 0, tp / (tp + fn)),
-    precision = if_else(tp + fp == 0, 0, tp / (tp + fp)),
-    f1 = if_else(precision + recall == 0, 0, 2 * precision * recall / (precision + recall)),
-    ap = if_else(tp + fp + fn == 0, 0, tp / (tp + fp + fn))
-  ) |>
-  group_by(dataset, best_json_path) |>
-  summarise(mean_f1 = mean(f1, na.rm = TRUE), .groups = "drop") |>
+## Best U-Net run per dataset, chosen on tuning-set F1 (best_score), never on
+## test-set results.
+best_json_path_per_dataset <- own_hspc_metrics_all |>
+  distinct(dataset, best_json_path, best_score) |>
   group_by(dataset) |>
-  slice_max(order_by = mean_f1, n = 1, with_ties = FALSE) |>
+  slice_max(order_by = best_score, n = 1, with_ties = FALSE) |>
   ungroup() |>
   pull(best_json_path) |>
   as.list()
@@ -205,6 +197,42 @@ best_current_own_runs <- own_hspc_validation_all |>
     precision = if_else(tp + fp == 0, 0, tp / (tp + fp)),
     f1 = if_else(precision + recall == 0, 0, 2 * precision * recall / (precision + recall)),
     ap = if_else(tp + fp + fn == 0, 0, tp / (tp + fp + fn))
+  )
+
+## The data package's plot_metrics_tbl carries U-Net rows from a different run
+## selection; replace them with per-image test results of the tuning-selected
+## runs so every consumer (Fig. 4B, latency/F1 scatter) agrees.
+plot_metrics_tbl <- plot_metrics_tbl |>
+  filter(method != "own_method") |>
+  bind_rows(
+    best_current_own_runs |>
+      transmute(
+        file,
+        method = factor("own_method", levels = levels(plot_metrics_tbl$method)),
+        dataset = factor(dataset, levels = levels(plot_metrics_tbl$dataset)),
+        plot_variant = "own_method",
+        f1
+      )
+  )
+
+## unique rootskage's plot_metrics_tbl carries U-Net rows from a different run
+## selection; replace them with per-image test results of the tuning-selected
+## runs so every consumer (Fig. 4B, latency/F1 scatter) agrees.
+plot_metrics_tbl <- plot_metrics_tbl |>
+  filter(method != "own_method") |>
+  bind_rows(
+    best_current_own_runs |>
+      transmute(
+        file,
+        method = "own_method",
+        dataset,
+        plot_variant = "own_method",
+        f1
+      ) |>
+      mutate(
+        method = factor(method, levels = levels(plot_metrics_tbl$method)),
+        dataset = factor(dataset, levels = levels(plot_metrics_tbl$dataset))
+      )
   )
 
 ## unique roots
